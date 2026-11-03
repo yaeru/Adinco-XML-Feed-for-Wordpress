@@ -1,0 +1,1090 @@
+/**
+ * Adinco XML Feed - Estilos principales
+ */
+
+@import url("adinco-root.css");
+
+.adinco-text-muted {
+    color: var(--adinco-text-muted);
+}
+
+/* Grilla del Shortcode */
+.adinco-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--adinco-cols, 3), minmax(0, 1fr));
+    gap: var(--adinco-gap-m);
+    margin: 30px 0;
+}
+
+@media (max-width: 768px) {
+    .adinco-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+.adinco-card {
+    border: 1px solid var(--adinco-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--adinco-primary-background);
+    display: flex;
+    flex-direction: column;
+    /*box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);*/
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.adinco-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.adinco-card-img {
+    height: 200px;
+    overflow: hidden;
+    background: var(--adinco-surface-muted);
+}
+
+.adinco-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.adinco-card:hover .adinco-card-img img {
+    transform: scale(1.03);
+}
+
+.adinco-card-body {
+    padding: var(--adinco-gap-m);
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: space-between;
+}
+
+.adinco-card-tag,
+.adinco-single-header .adinco-card-tag {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--adinco-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    background: var(--adinco-surface-muted);
+    padding: 4px 10px;
+    border-radius: 4px;
+    display: inline-block;
+    width: fit-content;
+}
+
+.adinco-card-title {
+    font-size: 1.1rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.adinco-card-title a {
+    text-decoration: none;
+    color: var(--adinco-headings);
+}
+
+.adinco-card-title a:hover {
+    color: var(--adinco-primary);
+}
+
+.adinco-card-price {
+    font-weight: 700;
+    color: var(--adinco-primary);
+    font-size: 1.25rem;
+    margin: 0;
+    margin-bottom: 0em !important;
+}
+.adinco-grid .adinco-card-contact-buttons {
+    display: grid;
+    grid-gap: var(--adinco-gap);
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: var(--adinco-gap-m);
+    padding-top: var(--adinco-gap-m);
+    border-top: 1px solid var(--adinco-surface-muted);
+}
+
+.adinco-btn {
+    display: inline-block;
+    text-align: center;
+    width: 100%;
+    padding: 10px 16px;
+    background: var(--adinco-primary);
+    color: var(--adinco-on-primary);
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    box-sizing: border-box;
+    transition: background 0.2s ease;
+    margin-top: auto;
+    line-height: 1.1em;
+}
+
+.adinco-btn:hover {
+    background: var(--adinco-primary-hover);
+    color: var(--adinco-on-primary);
+}
+
+.adinco-btn-sm {
+    padding: var(--adinco-gap);
+}
+
+/* Ficha de Propiedad Individual (Single) */
+.adinco-single-wrap {
+    margin-top: 60px;
+    margin-bottom: 60px;
+    width: 100%;
+    /*max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;*/
+}
+
+.adinco-single-card {
+    /*background: var(--adinco-primary-background);
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+    border: 1px solid var(--adinco-surface-muted);*/
+}
+
+.adinco-single-header h1 {
+    margin: 0;
+    font-size: 2.2rem;
+    color: var(--adinco-headings);
+}
+
+.adinco-single-price {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--adinco-primary);
+    margin: 0;
+}
+
+.adinco-single-location {
+    color: var(--adinco-text-muted);
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+}
+
+.adinco-single-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.adinco-single-gallery img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.adinco-single-features {
+    background: var(--adinco-surface-alt);
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+    font-size: 1.05rem;
+    color: var(--adinco-headings);
+}
+
+.adinco-single-body h3 {
+    font-size: 1.4rem;
+    margin-bottom: 15px;
+    color: var(--adinco-headings);
+}
+
+.adinco-single-body p {
+    line-height: 1.7;
+    color: var(--adinco-text-muted);
+}
+
+/* Estilos para el Catálogo y Filtros */
+.adinco-filters-form {
+    display: flex;
+    gap: 10px;
+    background: var(--adinco-surface-alt);
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid var(--adinco-border);
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.adinco-filter-group {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 200px;
+}
+
+.adinco-filter-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--adinco-text-muted);
+    margin-bottom: 6px;
+}
+.adinco-filter-group > label,
+.adinco-filter-group > .adinco-drop-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.adinco-filter-group select {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid var(--adinco-border-strong);
+    background: var(--adinco-primary-background);
+    font-size: 0.95rem;
+}
+
+.adinco-filter-submit {
+    display: flex;
+    gap: 10px;
+}
+
+.adinco-btn-filter {
+    padding: 10px 20px;
+    background: var(--adinco-primary);
+    color: var(--adinco-on-primary);
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.adinco-btn-filter:hover {
+    background: var(--adinco-primary-hover);
+}
+
+.adinco-btn-reset {
+    padding: 10px 15px;
+    background: var(--adinco-border);
+    color: var(--adinco-text-muted);
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+}
+
+.adinco-btn-reset:hover {
+    background: var(--adinco-border-strong);
+    color: var(--adinco-headings);
+}
+
+.adinco-results-count {
+    margin-bottom: 20px;
+    color: var(--adinco-text-faint);
+}
+
+/* Paginación Numérica */
+.adinco-pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 40px 0;
+}
+
+.adinco-page-num {
+    padding: 8px 14px;
+    border: 1px solid var(--adinco-border-strong);
+    background: var(--adinco-primary-background);
+    color: var(--adinco-primary);
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.adinco-page-num:hover,
+.adinco-page-num.active {
+    background: var(--adinco-primary);
+    color: var(--adinco-on-primary);
+    border-color: var(--adinco-primary);
+}
+
+/* Paginación Inteligente (Dots) */
+.adinco-page-dots {
+    padding: 8px;
+    color: var(--adinco-text-faint);
+}
+
+/* --- Estructura Single (Two Columns) --- */
+.adinco-single-layout {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.adinco-single-main-col {
+    flex-grow: 1;
+    width: 70%; /* Aproximado */
+}
+
+.adinco-single-sidebar-col {
+    width: 30%; /* Aproximado */
+    position: sticky;
+    top: 40px; /* Se queda pegado al hacer scroll */
+}
+
+@media (max-width: 992px) {
+    .adinco-single-layout {
+        flex-direction: column;
+    }
+    .adinco-single-main-col, .adinco-single-sidebar-col {
+        width: 100%;
+    }
+    .adinco-single-sidebar-col {
+        position: static;
+    }
+}
+
+/* Elementos comunes del Single */
+.adinco-single-section {
+    border-top: 1px solid var(--adinco-border);
+    padding-top: var(--adinco-gap-xl);
+    margin-top: var(--adinco-gap-xl);
+}
+
+
+
+/* 4. Grilla Iconos Extendida */
+.adinco-single-features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+}
+
+.adinco-feature-item {
+    background: var(--adinco-surface-alt);
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid var(--adinco-surface-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.adinco-feature-item .adinco-icon {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+}
+
+.adinco-feature-item .adinco-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--adinco-headings);
+}
+
+.adinco-feature-item .adinco-label {
+    font-size: 0.8rem;
+    color: var(--adinco-text-faint);
+    text-transform: uppercase;
+}
+
+/* Listas Adicionales */
+.adinco-extra-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.adinco-list-block h4 {
+    margin-bottom: 12px;
+    color: var(--adinco-headings);
+}
+
+.adinco-check-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.adinco-check-list li {
+    padding-left: 25px;
+    position: relative;
+    margin-bottom: 8px;
+    color: var(--adinco-text-muted);
+}
+
+.adinco-check-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--adinco-primary);
+    font-weight: bold;
+}
+
+/* --- Sidebar: Contact Card & Botones --- */
+.adinco-sidebar-card {
+    background: var(--adinco-primary-background);
+    padding: var(--adinco-gap-m);
+    border-radius: 12px;
+    /*box-shadow: 0 4px 6px rgba(0,0,0,0.04);*/
+    border: 1px solid var(--adinco-border);
+    margin-bottom: 20px;
+}
+
+.adinco-contact-card h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+    color: var(--adinco-headings);
+}
+
+.adinco-seller-info {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--adinco-surface-muted);
+}
+
+.adinco-seller-info p {
+    margin: 0 0 5px 0;
+    color: var(--adinco-text-muted);
+}
+
+.adinco-contact-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.adinco-btn-whatsapp {
+    background: var(--adinco-whatsapp); /* Color Oficial WhatsApp */
+    color: var(--adinco-on-primary);
+}
+
+.adinco-btn-whatsapp:hover {
+    background: var(--adinco-whatsapp-hover);
+    color: var(--adinco-on-primary);
+}
+
+.adinco-btn-email {
+    background: var(--adinco-surface-muted);
+    color: var(--adinco-headings);
+}
+
+.adinco-btn-email:hover {
+    background: var(--adinco-border);
+    color: var(--adinco-headings);
+}
+
+/* --- Mapa Leaflet / OpenStreetMap --- */
+.adinco-single-map-container {
+}
+
+.adinco-single-map-title {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    color: var(--adinco-headings);
+}
+
+.adinco-map-canvas {
+    height: 320px;
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--adinco-border);
+    z-index: 1; /* Evita superposición con headers pegajosos o modales */
+}
+
+/* Gallery Franja 100% ancho del contenedor, 2 columnas: principal + 4 tiles */
+.adinco-gallery {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--adinco-gap);
+    margin-bottom: 35px;
+}
+
+.adinco-gallery-item {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: var(--adinco-surface-muted);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.adinco-gallery-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.adinco-gallery-main {
+    min-height: 360px;
+}
+
+.adinco-gallery-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: var(--adinco-gap);
+    min-height: 360px;
+}
+
+.adinco-gallery-side .adinco-gallery-item img {
+    min-height: 132px;
+}
+
+.adinco-gallery-empty {
+    background: var(--adinco-surface-muted);
+    cursor: default;
+}
+
+.adinco-gallery-item:hover img {
+    opacity: 0.9;
+}
+
+@media (max-width: 992px) {
+    .adinco-gallery {
+        grid-template-columns: 1fr;
+    }
+    .adinco-gallery-side {
+        min-height: 0;
+    }
+    .adinco-gallery-main {
+        min-height: 300px;
+    }
+}
+
+/* ==================== MODAL GALERÍA ==================== */
+.adinco-modal-open {
+    overflow: hidden;
+}
+
+.adinco-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(12px, 3vw, 40px);
+    box-sizing: border-box;
+}
+
+.adinco-modal[hidden] {
+    display: none;
+}
+
+.adinco-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--adinco-modal-backdrop);
+    backdrop-filter: blur(2px);
+}
+
+.adinco-modal-dialog {
+    position: relative;
+    width: min(100%, 1400px);
+    height: 100%;
+    max-height: 92vh;
+    display: grid;
+    grid-template-columns: 70% 30%;
+    background: var(--adinco-primary-background);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.adinco-modal-gallery-col {
+    position: relative;
+    /*.adinco-modal-gallery-col*/
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--adinco-gallery-bg);
+}
+
+.adinco-modal-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--adinco-gallery-bg);
+}
+
+.adinco-modal-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.adinco-modal-nav {
+    padding: 5px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--adinco-on-primary);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.adinco-modal-nav:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.adinco-modal-prev {
+    left: 12px;
+}
+
+.adinco-modal-next {
+    right: 12px;
+}
+
+.adinco-modal-counter {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.55);
+    color: var(--adinco-on-primary);
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    pointer-events: none;
+}
+
+.adinco-modal-thumbs {
+    display: flex;
+    gap: 8px;
+    padding: 14px;
+    overflow-x: auto;
+    background: var(--adinco-gallery-bg);
+    flex-shrink: 0;
+}
+
+.adinco-thumb {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 48px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--adinco-gallery-thumb);
+    cursor: pointer;
+}
+
+.adinco-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.adinco-thumb.is-active {
+    border-color: var(--adinco-on-primary);
+}
+
+.adinco-modal-close {
+    font-family: fantasy;
+    padding: 5px;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 5;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: var(--adinco-on-primary);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.adinco-modal-close:hover {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.adinco-modal-contact-col {
+    padding: 24px;
+    overflow-y: auto;
+    background: var(--adinco-primary-background);
+}
+
+@media (max-width: 900px) {
+    .adinco-modal-dialog {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto;
+        height: auto;
+        max-height: 94vh;
+    }
+    .adinco-modal-gallery-col {
+        min-height: 55vh;
+    }
+    .adinco-modal-contact-col {
+        max-height: 40vh;
+    }
+}
+
+.adinco-catalog-container .adinco-filters-form {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    /*box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);*/
+    border-bottom: 1px solid var(--adinco-border);
+}
+
+/* Buscador ciudad/barrio */
+.adinco-filter-search {
+    min-width: 240px;
+}
+
+.adinco-filter-search input[type="search"] {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid var(--adinco-border-strong);
+    background: var(--adinco-primary-background);
+    font-size: 0.95rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.adinco-filter-search input[type="search"]:focus,
+.adinco-price-range input:focus {
+    outline: none;
+    border-color: var(--adinco-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--adinco-primary) 18%, transparent);
+}
+
+.adinco-price-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: min(260px, 90vw);
+    background: var(--adinco-primary-background);
+    border: 1px solid var(--adinco-border);
+    border-radius: 8px;
+    padding: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    z-index: 110;
+}
+
+.adinco-price-currency {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+    color: var(--adinco-text);
+}
+
+.adinco-price-currency label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.adinco-price-range {
+    display: flex;
+    gap: 8px;
+}
+
+.adinco-price-range input[type="number"] {
+    flex: 1;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--adinco-border-strong);
+    border-radius: 6px;
+    background: var(--adinco-primary-background);
+    font-size: 0.9rem;
+    color: var(--adinco-text);
+    box-sizing: border-box;
+}
+
+/* Alturas uniformes entre inputs, selects, summaries de dropdown y botones */
+.adinco-filters-form input[type="search"],
+.adinco-filters-form .adinco-drop-trigger,
+.adinco-btn-filter,
+.adinco-btn-reset {
+    height: 40px;
+    box-sizing: border-box;
+}
+
+/* Dropdown "Más filtros" */
+.adinco-more-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: min(380px, 92vw);
+    max-height: min(55vh, 460px);
+    overflow-y: auto;
+    background: var(--adinco-primary-background);
+    border: 1px solid var(--adinco-border);
+    border-radius: 8px;
+    padding: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    z-index: 110;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.adinco-servicios-groups {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+}
+
+.adinco-more-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.adinco-more-field--full {
+    grid-column: 1 / -1;
+}
+
+.adinco-more-field label,
+.adinco-more-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--adinco-text-muted);
+}
+
+.adinco-more-field select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--adinco-border-strong);
+    border-radius: 6px;
+    background: var(--adinco-primary-background);
+    font-size: 0.9rem;
+    color: var(--adinco-text);
+    box-sizing: border-box;
+}
+
+.adinco-radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    font-size: 0.9rem;
+    color: var(--adinco-text);
+}
+
+.adinco-radio-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+/* Barra de filtros: todas las columnas de igual ancho */
+.adinco-filters-form > .adinco-filter-group {
+    flex: 1 1 0%;
+    min-width: 0;
+}
+
+.adinco-filters-form > .adinco-filter-group > input[type="search"],
+.adinco-filters-form > .adinco-filter-group > .adinco-drop-trigger {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Videos en el modal (debajo de las fotos) */
+.adinco-modal-videos {
+    padding: 14px;
+    background: var(--adinco-gallery-bg);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.adinco-modal-videos-title {
+    display: block;
+    color: var(--adinco-on-primary);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+}
+
+.adinco-modal-videos-list {
+    display: grid;
+    /*grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));*/
+    gap: 10px;
+}
+
+.adinco-video-item {
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+}
+
+.adinco-video-item iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+/* ==================== DROPDOWNS DE FILTROS ==================== */
+.adinco-drop {
+    position: relative;
+}
+
+.adinco-drop-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--adinco-text-muted);
+    margin-bottom: 4px;
+}
+
+.adinco-drop-trigger {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--adinco-border-strong);
+    border-radius: 6px;
+    background: var(--adinco-primary-background);
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--adinco-text);
+    cursor: pointer;
+    text-align: left;
+}
+
+.adinco-drop-trigger:hover,
+.adinco-drop-trigger:focus,
+.adinco-drop-trigger:active {
+    background-color: #fff;
+    color: var(--adinco-text);
+    border-color: var(--adinco-primary);
+}
+
+.adinco-drop-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.5em;
+}
+
+.adinco-drop-chev {
+    flex: 0 0 auto;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--adinco-text-muted);
+    transition: transform 0.2s ease;
+}
+
+.adinco-drop.is-open .adinco-drop-chev {
+    transform: rotate(180deg);
+}
+
+.adinco-drop-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: min(240px, 92vw);
+    max-width: 92vw;
+    background: var(--adinco-primary-background);
+    border: 1px solid var(--adinco-border);
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    z-index: 120;
+}
+
+/* El atributo hidden debe ganar aunque .adinco-more-panel fije display */
+.adinco-drop-panel[hidden] {
+    display: none !important;
+    visibility: hidden;
+}
+
+.adinco-drop-options {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.adinco-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--adinco-text);
+    user-select: none;
+}
+
+.adinco-opt:hover {
+    background: var(--adinco-surface-muted);
+}
+
+.adinco-opt input {
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+
+/* El dropdown de "Más filtros" se alinea a la derecha y es más ancho */
+.adinco-filters-form [data-filter="more"] .adinco-drop-panel {
+    right: 0;
+    left: auto;
+    min-width: min(380px, 92vw);
+}
+
+@media (max-width: 900px) {
+    .adinco-catalog-container .adinco-filters-form {
+        top: 0;
+    }
+}

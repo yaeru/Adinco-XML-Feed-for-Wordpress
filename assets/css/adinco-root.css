@@ -1,0 +1,54 @@
+/**
+ * Adinco Root Tokens
+ * ------------------------------------------------------------------
+ * Paleta semántica base del plugin, aliada a las variables globales de
+ * Astra (--ast-global-color-*). Cada token trae un fallback propio, así el
+ * plugin sigue siendo agnóstico de tema: si Astra está presente, la paleta
+ * se "tiñe" con los colores del Customizer; si no, se usan los valores del
+ * plugin.
+ *
+ * Cambiá un --ast-global-color-* desde el Customizer de Astra (o sobreescribí
+ * estos --adinco-* en tu child / CSS) y toda la UI del plugin se actualiza.
+ * ------------------------------------------------------------------
+ */
+
+:root {
+	/* --- Accento / Llamadas a la acción (botones, precios, activos) --- */
+	--adinco-primary:          var(--ast-global-color-0, #54B435);
+	--adinco-primary-hover:    var(--ast-global-color-1, #379237);
+	--adinco-secondary:        var(--ast-global-color-1, #379237);
+
+	/* --- Texto --- */
+	--adinco-headings:         var(--ast-global-color-2, #0F172A); /* Títulos */
+	--adinco-text:             var(--ast-global-color-2, #0F172A); /* Texto principal */
+	--adinco-text-muted:       color-mix(in srgb, var(--adinco-headings) 55%, var(--adinco-primary-background)); /* #4a5568 aprox */
+	--adinco-text-faint:       color-mix(in srgb, var(--adinco-headings) 40%, var(--adinco-primary-background)); /* #718096 aprox */
+
+	/* --- Superficies --- */
+	--adinco-primary-background:   var(--ast-global-color-4, #FFFFFF); /* Fondo tarjetas / modal */
+	--adinco-secondary-background: var(--ast-global-color-5, #EDFBE2); /* Badges y tags */
+	--adinco-surface-alt:          color-mix(in srgb, var(--adinco-headings) 4%, var(--adinco-primary-background));  /* #f7fafc aprox */
+	--adinco-surface-muted:        color-mix(in srgb, var(--adinco-headings) 7%, var(--adinco-primary-background));  /* #edf2f7 aprox */
+
+	/* --- Bordes --- */
+	--adinco-border:           color-mix(in srgb, var(--adinco-headings) 15%, var(--adinco-primary-background)); /* #e2e8f0 aprox */
+	--adinco-border-strong:    color-mix(in srgb, var(--adinco-headings) 20%, var(--adinco-primary-background)); /* #cbd5e0 aprox */
+
+	/* --- Texto sobre acento --- */
+	--adinco-on-primary:       var(--ast-global-color-4, #FFFFFF);
+
+	/* Gaps */
+	--adinco-gap: 10px;
+	--adinco-gap-m: 15px;
+	--adinco-gap-l: 20px;
+	--adinco-gap-xl: 25px;
+
+	/* --- Marca WhatsApp (fija, no sigue al tema) --- */
+	--adinco-whatsapp:         #25D366;
+	--adinco-whatsapp-hover:   #1ebd5a;
+
+	/* --- Modal / Galería (superficies oscuras) --- */
+	--adinco-gallery-bg:       #FFF;
+	--adinco-gallery-thumb:    #1a1f29;
+	--adinco-modal-backdrop:   rgba(8, 10, 14, 0.5);
+}
