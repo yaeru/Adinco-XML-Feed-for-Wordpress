@@ -19,29 +19,76 @@ class Adinco_Catalog {
             return '<p>No hay propiedades disponibles en este momento.</p>';
         }
 
-        // --- Captura de filtros ---
-        $filtro_busqueda = isset($_GET['adinco_busqueda']) ? sanitize_text_field($_GET['adinco_busqueda']) : '';
+        // --- Captura de filtros (Soporte Pretty URLs + GET) ---
+        $qv_operacion = get_query_var('adinco_operacion');
+        $qv_tipo      = get_query_var('adinco_tipo');
 
-        // Tipo puede venir como array (checkboxes multi-selección).
-        $filtro_tipo = array();
-        if (!empty($_GET['adinco_tipo'])) {
-            foreach ((array)$_GET['adinco_tipo'] as $_t) {
-                $filtro_tipo[] = sanitize_text_field($_t);
+        $tipos_disponibles = array_unique(array_column($properties, 'property_type'));
+        $operaciones_disponibles = array_unique(array_column($properties, 'type'));
+        sort($tipos_disponibles);
+        sort($operaciones_disponibles);
+
+        // Si la URL amigable trae 1 solo parámetro, detectamos si es Operación o Tipo (Blindado contra arrays)
+        if ($qv_operacion && empty($qv_tipo)) {
+            $val_clean = is_scalar($qv_operacion) ? sanitize_text_field((string)$qv_operacion) : '';
+            $es_operacion = false;
+            if ($val_clean !== '') {
+                foreach ($operaciones_disponibles as $op) {
+                    if (strcasecmp($op, $val_clean) === 0) {
+                        $qv_operacion = $op;
+                        $es_operacion = true;
+                        break;
+                    }
+                }
+                if (!$es_operacion) {
+                    foreach ($tipos_disponibles as $t) {
+                        if (strcasecmp($t, $val_clean) === 0) {
+                            $qv_tipo = $t;
+                            break;
+                        }
+                    }
+                    $qv_operacion = '';
+                }
             }
         }
 
-        $filtro_operacion = isset($_GET['adinco_operacion']) ? sanitize_text_field($_GET['adinco_operacion']) : '';
-        $filtro_moneda = isset($_GET['adinco_moneda']) ? sanitize_text_field($_GET['adinco_moneda']) : '';
-        $raw_desde = isset($_GET['adinco_desde']) ? sanitize_text_field($_GET['adinco_desde']) : '';
-        $raw_hasta = isset($_GET['adinco_hasta']) ? sanitize_text_field($_GET['adinco_hasta']) : '';
-        $filtro_desde = ($raw_desde !== '') ? (float)str_replace(',', '.', $raw_desde) : null;
-        $filtro_hasta = ($raw_hasta !== '') ? (float)str_replace(',', '.', $raw_hasta) : null;
+        $filtro_busqueda = isset($_GET['adinco_busqueda']) ? sanitize_text_field($_GET['adinco_busqueda']) : '';
+
+        // Unificamos el tipo de manera segura para que siempre sea un array plano de strings
+        $filtro_tipo = array();
+        if (!empty($qv_tipo)) {
+            foreach ((array)$qv_tipo as $qvt) {
+                if (!is_scalar($qvt)) continue;
+                $str_qvt = (string)$qvt;
+                foreach ($tipos_disponibles as $t) {
+                    if (strcasecmp($t, $str_qvt) === 0 && !in_array($t, $filtro_tipo, true)) {
+                        $filtro_tipo[] = $t;
+                        break;
+                    }
+                }
+            }
+        }
+        if (!empty($_GET['adinco_tipo'])) {
+            foreach ((array)$_GET['adinco_tipo'] as $_t) {
+                if (!is_scalar($_t)) continue;
+                $sanitized_t = sanitize_text_field((string)$_t);
+                if (!in_array($sanitized_t, $filtro_tipo, true)) {
+                    $filtro_tipo[] = $sanitized_t;
+                }
+            }
+        }
+
+        $filtro_operacion = is_scalar($qv_operacion) && !empty($qv_operacion) ? sanitize_text_field((string)$qv_operacion) : (isset($_GET['adinco_operacion']) ? sanitize_text_field($_GET['adinco_operacion']) : '');
+        $filtro_moneda    = isset($_GET['adinco_moneda']) ? sanitize_text_field($_GET['adinco_moneda']) : '';
+        $raw_desde        = isset($_GET['adinco_desde']) ? sanitize_text_field($_GET['adinco_desde']) : '';
+        $raw_hasta        = isset($_GET['adinco_hasta']) ? sanitize_text_field($_GET['adinco_hasta']) : '';
+        $filtro_desde     = ($raw_desde !== '') ? (float)str_replace(',', '.', $raw_desde) : null;
+        $filtro_hasta     = ($raw_hasta !== '') ? (float)str_replace(',', '.', $raw_hasta) : null;
 
         // --- Filtros del bloque "Más filtros" ---
-        $filtro_ambientes = isset($_GET['adinco_ambientes']) ? sanitize_text_field($_GET['adinco_ambientes']) : '';
-        $filtro_banos = isset($_GET['adinco_banos']) ? sanitize_text_field($_GET['adinco_banos']) : '';
+        $filtro_ambientes  = isset($_GET['adinco_ambientes']) ? sanitize_text_field($_GET['adinco_ambientes']) : '';
+        $filtro_banos      = isset($_GET['adinco_banos']) ? sanitize_text_field($_GET['adinco_banos']) : '';
 
-        // Servicio puede venir como array (checkboxes multi-selección).
         $filtro_servicios = array();
         if (!empty($_GET['adinco_servicio'])) {
             foreach ((array) $_GET['adinco_servicio'] as $_s) {
@@ -49,24 +96,30 @@ class Adinco_Catalog {
             }
         }
 
-        $filtro_fecha = isset($_GET['adinco_fecha']) ? sanitize_text_field($_GET['adinco_fecha']) : '';
+        $filtro_fecha      = isset($_GET['adinco_fecha']) ? sanitize_text_field($_GET['adinco_fecha']) : '';
         $filtro_antiguedad = isset($_GET['adinco_antiguedad']) ? sanitize_text_field($_GET['adinco_antiguedad']) : '';
-        $filtro_condicion = isset($_GET['adinco_condicion']) ? sanitize_text_field($_GET['adinco_condicion']) : '';
+        $filtro_condicion  = isset($_GET['adinco_condicion']) ? sanitize_text_field($_GET['adinco_condicion']) : '';
 
-        // Umbrales de fecha para el filtro de fecha de publicación.
-        $th_today = strtotime('today');
-        $th_ayer = strtotime('yesterday');
+        $th_today  = strtotime('today');
+        $th_ayer   = strtotime('yesterday');
         $th_semana = strtotime('-7 days');
 
         $filtered = array_filter($properties, function($prop) use ($filtro_busqueda, $filtro_tipo, $filtro_operacion, $filtro_moneda, $filtro_desde, $filtro_hasta, $filtro_ambientes, $filtro_banos, $filtro_servicios, $filtro_fecha, $filtro_antiguedad, $filtro_condicion, $th_today, $th_ayer, $th_semana) {
-            if (!empty($filtro_tipo) && !in_array($prop['property_type'], $filtro_tipo, true)) {
-                return false;
+            if (!empty($filtro_tipo)) {
+                $match_tipo = false;
+                foreach ($filtro_tipo as $ft) {
+                    if (strcasecmp($prop['property_type'] ?? '', $ft) === 0) {
+                        $match_tipo = true;
+                        break;
+                    }
+                }
+                if (!$match_tipo) return false;
             }
-            if (!empty($filtro_operacion) && $prop['type'] !== $filtro_operacion) {
+
+            if (!empty($filtro_operacion) && strcasecmp($prop['type'] ?? '', $filtro_operacion) !== 0) {
                 return false;
             }
 
-            // Buscador por ciudad / barrio / región / dirección.
             if (!empty($filtro_busqueda)) {
                 $haystack = strtolower(
                     (isset($prop['city']) ? $prop['city'] : '') . ' ' .
@@ -79,11 +132,10 @@ class Adinco_Catalog {
                 }
             }
 
-            // Precio: si se eligió una moneda puntual, exigirla.
-            if (($filtro_moneda === 'ARS' || $filtro_moneda === 'USD') && $prop['price']['currency'] !== $filtro_moneda) {
+            if (($filtro_moneda === 'ARS' || $filtro_moneda === 'USD') && ($prop['price']['currency'] ?? '') !== $filtro_moneda) {
                 return false;
             }
-            $precio = (float)$prop['price']['value'];
+            $precio = (float)($prop['price']['value'] ?? 0);
             if ($filtro_desde !== null && $precio < $filtro_desde) {
                 return false;
             }
@@ -91,58 +143,38 @@ class Adinco_Catalog {
                 return false;
             }
 
-            // Más filtros.
-            if ($filtro_ambientes !== '' && (string)$prop['rooms'] !== (string)$filtro_ambientes) {
+            if ($filtro_ambientes !== '' && (string)($prop['rooms'] ?? '') !== (string)$filtro_ambientes) {
                 return false;
             }
-            if ($filtro_banos !== '' && (string)$prop['bathrooms'] !== (string)$filtro_banos) {
+            if ($filtro_banos !== '' && (string)($prop['bathrooms'] ?? '') !== (string)$filtro_banos) {
                 return false;
             }
             if (!empty($filtro_servicios) && !array_intersect($filtro_servicios, (array) ($prop['services'] ?? array()))) {
                 return false;
             }
-            if ($filtro_condicion !== '' && (isset($prop['condition']) ? $prop['condition'] : '') !== $filtro_condicion) {
+            if ($filtro_condicion !== '' && ($prop['condition'] ?? '') !== $filtro_condicion) {
                 return false;
             }
 
-            // Fecha de publicación.
             if ($filtro_fecha !== '') {
                 $fecha_ts = strtotime($prop['date'] ?? '');
-                if ($fecha_ts === false) {
-                    return false;
-                }
-                if ($filtro_fecha === 'hoy' && $fecha_ts < $th_today) {
-                    return false;
-                }
-                if ($filtro_fecha === 'ayer' && $fecha_ts < $th_ayer) {
-                    return false;
-                }
-                if ($filtro_fecha === 'semana' && $fecha_ts < $th_semana) {
-                    return false;
-                }
+                if ($fecha_ts === false) return false;
+                if ($filtro_fecha === 'hoy' && $fecha_ts < $th_today) return false;
+                if ($filtro_fecha === 'ayer' && $fecha_ts < $th_ayer) return false;
+                if ($filtro_fecha === 'semana' && $fecha_ts < $th_semana) return false;
             }
 
-            // Antigüedad (campo <old> del XML, en años).
             if ($filtro_antiguedad !== '') {
                 $old_value = isset($prop['old']) ? (int)$prop['old'] : 0;
-                if ($filtro_antiguedad === 'o1' && $old_value >= 5) {
-                    return false;
-                }
-                if ($filtro_antiguedad === 'o2' && ($old_value < 5 || $old_value >= 10)) {
-                    return false;
-                }
-                if ($filtro_antiguedad === 'o3' && ($old_value < 10 || $old_value >= 20)) {
-                    return false;
-                }
-                if ($filtro_antiguedad === 'o4' && $old_value < 20) {
-                    return false;
-                }
+                if ($filtro_antiguedad === 'o1' && $old_value >= 5) return false;
+                if ($filtro_antiguedad === 'o2' && ($old_value < 5 || $old_value >= 10)) return false;
+                if ($filtro_antiguedad === 'o3' && ($old_value < 10 || $old_value >= 20)) return false;
+                if ($filtro_antiguedad === 'o4' && $old_value < 20) return false;
             }
 
             return true;
         });
 
-        // Monedas disponibles para el filtro de precio.
         $monedas_options = array();
         foreach ($properties as $p) {
             $cod = isset($p['price']['currency']) ? trim($p['price']['currency']) : '';
@@ -152,10 +184,8 @@ class Adinco_Catalog {
         }
         ksort($monedas_options);
 
-        // Etiquetas legibles para las monedas.
         $moneda_labels = array('ARS' => 'Pesos (ARS)', 'USD' => 'USD');
 
-        // --- Opciones para el bloque "Más filtros" ---
         $ambientes_opciones = array();
         $banos_opciones = array();
         $condiciones_opciones = array();
@@ -193,11 +223,6 @@ class Adinco_Catalog {
 
         if (empty($filtered)) { $filtered = array(); }
 
-        $tipos_disponibles = array_unique(array_column($properties, 'property_type'));
-        $operaciones_disponibles = array_unique(array_column($properties, 'type'));
-        sort($tipos_disponibles);
-        sort($operaciones_disponibles);
-
         $per_page = intval($atts['por_pagina']);
         $current_page = isset($_GET['paged_adinco']) ? max(1, intval($_GET['paged_adinco'])) : 1;
         $total_items = count($filtered);
@@ -211,7 +236,7 @@ class Adinco_Catalog {
         ob_start();
         ?>
         <div class="adinco-catalog-container">
-            <form method="get" class="adinco-filters-form">
+            <form method="get" action="<?php echo esc_url(home_url('/propiedades/')); ?>" class="adinco-filters-form">
 
                 <!-- 1. Buscador ciudad / barrio -->
                 <div class="adinco-filter-group adinco-filter-search">
@@ -221,7 +246,7 @@ class Adinco_Catalog {
                            value="<?php echo esc_attr($filtro_busqueda); ?>">
                 </div>
 
-                <!-- 2. Operación (dropdown con radios) -->
+                <!-- 2. Operación -->
                 <div class="adinco-filter-group adinco-drop adinco-drop--one" data-filter="operacion">
                     <span class="adinco-drop-label">Operación</span>
                     <button type="button" class="adinco-drop-trigger" aria-haspopup="listbox" aria-expanded="false">
@@ -232,13 +257,13 @@ class Adinco_Catalog {
                         <div class="adinco-drop-options" role="listbox">
                             <label class="adinco-opt"><input type="radio" name="adinco_operacion" value="" <?php checked($filtro_operacion, ''); ?>> <span>Todas</span></label>
                             <?php foreach ($operaciones_disponibles as $op): ?>
-                                <label class="adinco-opt"><input type="radio" name="adinco_operacion" value="<?php echo esc_attr($op); ?>" <?php checked($filtro_operacion, $op); ?>> <span><?php echo esc_html($op); ?></span></label>
+                                <label class="adinco-opt"><input type="radio" name="adinco_operacion" value="<?php echo esc_attr($op); ?>" <?php checked(strcasecmp($filtro_operacion, $op) === 0, true); ?>> <span><?php echo esc_html($op); ?></span></label>
                             <?php endforeach; ?>
                         </div>
                     </div>
                 </div>
 
-                <!-- 3. Tipo de propiedad (dropdown con checkboxes, multi) -->
+                <!-- 3. Tipo de propiedad -->
                 <div class="adinco-filter-group adinco-drop" data-filter="tipo">
                     <span class="adinco-drop-label">Tipo de Propiedad</span>
                     <button type="button" class="adinco-drop-trigger" aria-haspopup="listbox" aria-expanded="false">
@@ -254,7 +279,7 @@ class Adinco_Catalog {
                     </div>
                 </div>
 
-                <!-- 4. Precio (dropdown: moneda + rango) -->
+                <!-- 4. Precio -->
                 <div class="adinco-filter-group adinco-drop" data-filter="precio">
                     <span class="adinco-drop-label">Precio</span>
                     <button type="button" class="adinco-drop-trigger" aria-haspopup="true" aria-expanded="false">
@@ -281,7 +306,7 @@ class Adinco_Catalog {
                     </div>
                 </div>
 
-                <!-- 5. Más filtros (dropdown) -->
+                <!-- 5. Más filtros -->
                 <div class="adinco-filter-group adinco-drop" data-filter="more">
                     <span class="adinco-drop-label">Más filtros</span>
                     <button type="button" class="adinco-drop-trigger" aria-haspopup="true" aria-expanded="false">
@@ -352,7 +377,7 @@ class Adinco_Catalog {
                 <div class="adinco-filter-submit">
                     <button type="submit" class="adinco-btn-filter">Filtrar</button>
                     <?php if ($has_filters):
-                        $clean_url = strtok($_SERVER['REQUEST_URI'], '?');
+                        $clean_url = home_url('/propiedades/');
                     ?>
                         <a href="<?php echo esc_url($clean_url); ?>" class="adinco-btn-reset">Limpiar</a>
                     <?php endif; ?>

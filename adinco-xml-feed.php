@@ -3,7 +3,7 @@
  * Plugin Name:       Adinco XML Feed Reader
  * Plugin URI:        https://quierohacertuweb.com/
  * Description:       Integración ligera de feed XML de Adinco CRM con caché JSON local, URLs virtuales compatibles y shortcode dinámico.
- * Version:           1.3.2
+ * Version:           1.3.3
  * Author:            Yael Duckwen
  * Author URI:        https://quierohacertuweb.com/
  * Text Domain:       adinco-xml-feed

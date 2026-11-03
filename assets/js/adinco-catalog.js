@@ -11,6 +11,31 @@
 		return;
 	}
 
+	// Limpiar inputs vacíos o sin selección real antes de enviar
+	form.addEventListener('submit', function (e) {
+		var inputs = form.querySelectorAll('input, select');
+		for (var i = 0; i < inputs.length; i++) {
+			var input = inputs[i];
+			if (!input) continue;
+
+			// 1. Si es input de texto/búsqueda/número vacío
+			if ((input.type === 'text' || input.type === 'search' || input.type === 'number') && input.value.trim() === '') {
+				input.removeAttribute('name');
+			}
+			// 2. Si es un select sin valor
+			else if (input.tagName === 'SELECT' && input.value === '') {
+				input.removeAttribute('name');
+			}
+			// 3. Si es un radio o checkbox:
+			// Si NO está tildado O si está tildado pero su valor es un string vacío (ej: "Todas", "Ambas")
+			else if (input.type === 'radio' || input.type === 'checkbox') {
+				if (!input.checked || input.value === '') {
+					input.removeAttribute('name');
+				}
+			}
+		}
+	});
+
 	var drops = Array.prototype.slice.call(form.querySelectorAll('[data-filter]'));
 
 	function panelOf(d) { return d.querySelector('.adinco-drop-panel'); }
@@ -33,8 +58,6 @@
 		var panel = panelOf(d), v = valueOf(d);
 		if (!panel || !v) { return; }
 
-		// "Placeholder": el text del label (que está oculto), es decir lo que
-		// el usuario puede hacer. Solo cambia al seleccionar algo real.
 		var labelEl = d.querySelector('.adinco-drop-label');
 		var placeholder = labelEl ? labelEl.textContent.trim() : '';
 
@@ -81,24 +104,20 @@
 			}
 		});
 
-		// No cerrar al hacer click dentro del panel.
 		if (p) {
 			p.addEventListener('click', function (e) { e.stopPropagation(); });
 			p.addEventListener('change', function () { summarize(d); });
 		}
 
-		// Resumen inicial (si hay filtros ya aplicados vía URL).
 		summarize(d);
 	});
 
-	// Click fuera de cualquier dropdown -> cierra todos.
 	document.addEventListener('click', function (e) {
 		if (!form.contains(e.target)) {
 			closeAll(null);
 		}
 	});
 
-	// Esc cierra.
 	document.addEventListener('keydown', function (e) {
 		if (e.key === 'Escape') {
 			closeAll(null);

@@ -15,11 +15,18 @@ class Adinco_Rewrites {
     }
 
     public static function add_rewrite_rules() {
+        // Ficha individual
         add_rewrite_rule('^propiedad/([0-9]+)/?$', 'index.php?adinco_prop_id=$matches[1]', 'top');
+
+        // Catálogo amigable: /propiedades/[operacion]/[tipo]/
+        add_rewrite_rule('^propiedades/([^/]+)/([^/]+)/?$', 'index.php?pagename=propiedades&adinco_operacion=$matches[1]&adinco_tipo=$matches[2]', 'top');
+
+        // Catálogo amigable: /propiedades/[operacion-o-tipo]/
+        add_rewrite_rule('^propiedades/([^/]+)/?$', 'index.php?pagename=propiedades&adinco_operacion=$matches[1]', 'top');
     }
 
-    public static function register_query_vars($vars) {
-        $vars[] = 'adinco_prop_id';
+    public static function register_query_vars($vars) {$vars[] = 'adinco_prop_id';
+        $vars[] = 'adinco_operacion';$vars[] = 'adinco_tipo';
         return $vars;
     }
 
@@ -36,10 +43,8 @@ class Adinco_Rewrites {
         }
     }
 
-    public static function load_agnostic_template($template) {
-        $prop_id = get_query_var('adinco_prop_id');
-        if ($prop_id) {
-            $custom_template = ADINCO_PATH . 'templates/single-propiedad.php';
+    public static function load_agnostic_template($template) {$prop_id = get_query_var('adinco_prop_id');
+        if ($prop_id) {$custom_template = ADINCO_PATH . 'templates/single-propiedad.php';
             if (file_exists($custom_template)) {
                 return $custom_template;
             }
@@ -47,8 +52,7 @@ class Adinco_Rewrites {
         return $template;
     }
 
-    public static function modify_virtual_title($title) {
-        $prop_id = get_query_var('adinco_prop_id');
+    public static function modify_virtual_title($title) {$prop_id = get_query_var('adinco_prop_id');
         if ($prop_id) {
             $property = Adinco_Cache::get_property_by_id($prop_id);
             if ($property) {
@@ -62,10 +66,7 @@ class Adinco_Rewrites {
         $prop_id = get_query_var('adinco_prop_id');
         if ($prop_id) {
             $property = Adinco_Cache::get_property_by_id($prop_id);
-            if ($property) {
-                $title = esc_attr($property['title']);
-                $description = esc_attr(wp_trim_words($property['content'], 25));
-                $image = !empty($property['pictures'][0]['url']) ? esc_url($property['pictures'][0]['url']) : '';
+            if ($property) {$title = esc_attr($property['title']);$description = esc_attr(wp_trim_words($property['content'], 25));$image = !empty($property['pictures'][0]['url']) ? esc_url($property['pictures'][0]['url']) : '';
 
                 echo "<meta name=\"description\" content=\"{$description}\" />\n";
                 echo "<meta property=\"og:title\" content=\"{$title}\" />\n";
