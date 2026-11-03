@@ -2,8 +2,6 @@
  * Adinco XML Feed - Estilos principales
  */
 
-@import url("adinco-root.css");
-
 .adinco-text-muted {
     color: var(--adinco-text-muted);
 }
