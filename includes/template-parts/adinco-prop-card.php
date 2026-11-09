@@ -43,6 +43,16 @@ $wa_phone = isset($seller['phone']) ? preg_replace('/[^0-9]/', '', $seller['phon
 
 		<div class="adinco-card-contact-buttons adinco-contact-buttons">
 			<?php if (!empty($wa_phone)): ?>
+				<!-- <a href="tel:+<?php echo esc_attr($wa_phone); ?>"
+					class="adinco-btn adinco-btn-primary adinco-btn-sm" target="_blank" rel="noopener">
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-phone" viewBox="0 0 16 16">
+						<path d="M11 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM5 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
+						<path d="M8 14a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
+					</svg>
+				</a> -->
+			<?php endif; ?>
+
+			<?php if (!empty($wa_phone)): ?>
 				<a href="https://wa.me/<?php echo esc_attr($wa_phone); ?>?text=Hola,%20estoy%20interesado%20en%20la%20propiedad:%20<?php echo urlencode($prop['title']); ?>%20(ID:%20<?php echo esc_attr($prop['id']); ?>)"
 					class="adinco-btn adinco-btn-sm adinco-btn-whatsapp" target="_blank" rel="noopener">
 

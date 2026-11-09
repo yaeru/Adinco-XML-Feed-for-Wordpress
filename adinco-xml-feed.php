@@ -23,6 +23,7 @@ require_once ADINCO_PATH . 'includes/class-adinco-rewrites.php';
 require_once ADINCO_PATH . 'includes/class-adinco-admin.php';
 require_once ADINCO_PATH . 'includes/class-adinco-shortcode.php';
 require_once ADINCO_PATH . 'includes/class-adinco-catalog.php';
+require_once ADINCO_PATH . 'includes/class-adinco-filtros.php';
 require_once ADINCO_PATH . 'includes/class-adinco-block.php';
 require_once ADINCO_PATH . 'includes/class-adinco-sitemap-provider.php';
 require_once ADINCO_PATH . 'includes/class-adinco-sitemap-endpoint.php';

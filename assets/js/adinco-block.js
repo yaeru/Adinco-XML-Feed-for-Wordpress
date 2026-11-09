@@ -119,6 +119,22 @@
             return null;
         }
     });
+
+    blocks.registerBlockType('adinco/filtro-busqueda', {
+        title: 'Buscador de Propiedades Adinco',
+        icon: 'search',
+        category: 'widgets',
+        attributes: {},
+        edit: function() {
+            return el('div', { style: { padding: '20px', background: '#f0f0f1', border: '1px dashed #c3c4c7', textAlign: 'center' } },
+                el('strong', {}, 'Buscador de Propiedades Adinco'),
+                el('p', {}, 'Muestra el formulario de búsqueda. Al enviarlo redirige a los resultados del catálogo.')
+            );
+        },
+        save: function() {
+            return null;
+        }
+    });
 })(
     window.wp.blocks,
     window.wp.element,

@@ -56,6 +56,27 @@ class Adinco_Block {
                 ),
             ),
         ));
+
+        register_block_type('adinco/filtro-busqueda', array(
+            'editor_script'   => 'adinco-block-editor-js',
+            'render_callback' => array(__CLASS__, 'render_search_block_html'),
+            'attributes'      => array(),
+        ));
+    }
+
+    /**
+     * Render del bloque buscador: el mismo formulario de filtros, que redirige
+     * al catálogo. No requiere atributos: toma el estado desde query vars/GET.
+     */
+    public static function render_search_block_html() {
+        $properties = Adinco_Cache::get_properties();
+        if (empty($properties)) {
+            return '<p>No hay propiedades disponibles en este momento.</p>';
+        }
+        $ad = new Adinco_Filtros($properties);
+        ob_start();
+        include ADINCO_PATH . 'includes/template-parts/adinco-filters-form.php';
+        return ob_get_clean();
     }
 
     public static function render_block_html($attributes) {$cantidad   = isset($attributes['cantidad']) ? intval($attributes['cantidad']) : 6;

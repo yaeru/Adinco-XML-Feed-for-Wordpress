@@ -115,21 +115,27 @@ $property = Adinco_Cache::get_property_by_id($prop_id);
 							<span class="adinco-value"><?php echo esc_html($property['property_type']); ?></span>
 							<span class="adinco-label">Tipo</span>
 						</div>
-						<div class="adinco-feature-item">
-							<span class="adinco-icon">🛏️</span>
-							<span class="adinco-value"><?php echo esc_html($property['rooms']); ?></span>
-							<span class="adinco-label">Ambientes</span>
-						</div>
-						<div class="adinco-feature-item">
-							<span class="adinco-icon">🚿</span>
-							<span class="adinco-value"><?php echo esc_html($property['bathrooms']); ?></span>
-							<span class="adinco-label">Baños</span>
-						</div>
-						<div class="adinco-feature-item">
-							<span class="adinco-icon">📐</span>
-							<span class="adinco-value"><?php echo esc_html($property['floor_area']); ?> m²</span>
-							<span class="adinco-label">Sup. Cubierta</span>
-						</div>
+						<?php if (!empty($property['rooms'])): ?>
+							<div class="adinco-feature-item">
+								<span class="adinco-icon">🛏️</span>
+								<span class="adinco-value"><?php echo esc_html($property['rooms']); ?></span>
+								<span class="adinco-label">Ambientes</span>
+							</div>
+						<?php endif; ?>
+						<?php if (!empty($property['bathrooms'])): ?>
+							<div class="adinco-feature-item">
+								<span class="adinco-icon">🚿</span>
+								<span class="adinco-value"><?php echo esc_html($property['bathrooms']); ?></span>
+								<span class="adinco-label">Baños</span>
+							</div>
+						<?php endif; ?>
+						<?php if (!empty($property['floor_area'])): ?>
+							<div class="adinco-feature-item">
+								<span class="adinco-icon">📐</span>
+								<span class="adinco-value"><?php echo esc_html($property['floor_area']); ?> m²</span>
+								<span class="adinco-label">Sup. Cubierta</span>
+							</div>
+						<?php endif; ?>
 						<?php if (!empty($property['plot_area'])): ?>
 							<div class="adinco-feature-item">
 								<span class="adinco-icon">🌳</span>
@@ -228,22 +234,22 @@ $property = Adinco_Cache::get_property_by_id($prop_id);
 										frameborder="0"
 										allowfullscreen
 										allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
-								</div>
-							<?php endif; ?>
-						<?php endforeach; ?>
+									</div>
+								<?php endif; ?>
+							<?php endforeach; ?>
+						</div>
 					</div>
-				</div>
-			<?php endif; ?>
-		</div>
+				<?php endif; ?>
+			</div>
 
-		<div class="adinco-modal-contact-col">
-			<?php
-			$adinco_card_class = 'adinco-contact-card--modal';
-			include ADINCO_PATH . 'includes/template-parts/adinco-contact-card.php';
-			?>
+			<div class="adinco-modal-contact-col">
+				<?php
+				$adinco_card_class = 'adinco-contact-card--modal';
+				include ADINCO_PATH . 'includes/template-parts/adinco-contact-card.php';
+				?>
+			</div>
 		</div>
 	</div>
-</div>
 <?php endif; ?>
 
 <?php

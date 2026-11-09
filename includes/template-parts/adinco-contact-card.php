@@ -15,7 +15,7 @@ if (empty($property)) {
 }
 ?>
 <div class="adinco-sidebar-card adinco-contact-card<?php echo isset($adinco_card_class) ? ' ' . esc_attr($adinco_card_class) : ''; ?>">
-	<h3>Contactar al Vendedor</h3>
+	<h3>Contactá al vendedor</h3>
 
 	<?php if (!empty($property['seller'])):
 		$seller = $property['seller'];
@@ -23,9 +23,14 @@ if (empty($property)) {
 		$wa_phone = isset($seller['phone']) ? preg_replace('/[^0-9]/', '', $seller['phone']) : '';
 		?>
 		<div class="adinco-seller-info">
-			<p class="adinco-seller-name">👨‍💼 <strong><?php echo isset($seller['name']) ? esc_html($seller['name']) : ''; ?></strong></p>
+			<p class="adinco-seller-name">
+				<strong><?php echo isset($seller['name']) ? esc_html($seller['name']) : ''; ?></strong>
+			</p>
+			
 			<?php if (!empty($seller['phone'])): ?>
-				<p class="adinco-seller-phone">📞 <?php echo esc_html($seller['phone']); ?></p>
+				<a href="tel:+<?php echo esc_attr($wa_phone); ?>" class="adinco-btn adinco-btn-outline adinco-btn-m">
+					Llamar <?php echo esc_attr($wa_phone); ?>
+				</a>
 			<?php endif; ?>
 		</div>
 

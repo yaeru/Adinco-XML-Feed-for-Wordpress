@@ -158,4 +158,61 @@
 		window.location.href = url + (qs ? '?' + qs : '');
 		e.preventDefault();
 	});
+
+	// ---------- Off-canvas móvil de filtros ----------
+	var toggle = form.querySelector('.adinco-filters-toggle');
+	var closeBtn = form.querySelector('.adinco-filters-close');
+
+	function setOffcanvas(open) {
+		form.classList.toggle('is-open', open);
+		if (toggle) { toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+		document.body.style.overflow = open ? 'hidden' : '';
+	}
+
+	if (toggle) {
+		toggle.addEventListener('click', function () {
+			setOffcanvas(!form.classList.contains('is-open'));
+		});
+	}
+	if (closeBtn) {
+		closeBtn.addEventListener('click', function () { setOffcanvas(false); });
+	}
+
+	// Badge: cantidad de filtros activos (se actualiza en vivo).
+	function countActive() {
+		var n = 0;
+		var v = function (sel) { var el = form.querySelector(sel); return el ? el.value : ''; };
+		if (v('[name="adinco_busqueda"]').trim() !== '') { n++; }
+		var op = form.querySelector('[name="adinco_operacion"]:checked');
+		if (op && op.value) { n++; }
+		n += form.querySelectorAll('[name="adinco_tipo[]"]:checked').length;
+		var mon = form.querySelector('[name="adinco_moneda"]:checked');
+		if ((mon && mon.value) || v('[name="adinco_desde"]') || v('[name="adinco_hasta"]')) { n++; }
+		if (v('[name="adinco_ambientes"]')) { n++; }
+		if (v('[name="adinco_banos"]')) { n++; }
+		if (v('[name="adinco_condicion"]')) { n++; }
+		n += form.querySelectorAll('[name="adinco_servicio[]"]:checked').length;
+		var fecha = form.querySelector('[name="adinco_fecha"]:checked');
+		if (fecha && fecha.value) { n++; }
+		if (v('[name="adinco_antiguedad"]')) { n++; }
+		return n;
+	}
+
+	function updateBadge() {
+		var b = form.querySelector('.adinco-filters-badge');
+		if (!b) { return; }
+		var n = countActive();
+		if (n > 0) { b.textContent = n; b.hidden = false; } else { b.hidden = true; }
+	}
+
+	form.addEventListener('change', updateBadge);
+	updateBadge();
+
+	// Cerrar off-canvas con Esc también.
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') {
+			setOffcanvas(false);
+			closeAll(null);
+		}
+	});
 })();
