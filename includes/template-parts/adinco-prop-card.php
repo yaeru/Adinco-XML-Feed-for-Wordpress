@@ -51,7 +51,7 @@ $wa_phone = isset($seller['phone']) ? preg_replace('/[^0-9]/', '', $seller['phon
 
 			<?php if (!empty($seller['email'])): ?>
 				<a href="mailto:<?php echo esc_attr($seller['email']); ?>?subject=Consulta%20por%20propiedad:%20<?php echo rawurlencode($prop['title']); ?>%20(ID:%20<?php echo esc_attr($prop['id']); ?>)"
-					class="adinco-btn adinco-btn-sm adinco-btn-email">
+					class="adinco-btn adinco-btn-outline adinco-btn-sm adinco-btn-email">
 					Email
 				</a>
 			<?php endif; ?>
