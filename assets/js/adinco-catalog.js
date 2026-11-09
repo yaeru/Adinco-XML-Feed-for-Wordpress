@@ -123,4 +123,39 @@
 			closeAll(null);
 		}
 	});
+
+	// ---------- Envío con URL amigable ----------
+	// Operación y Tipo (1 solo) van en el path (/propiedades/venta/casa/);
+	// el resto de los filtros se mantienen como query string.
+	function slug(str) {
+		return String(str).toLowerCase()
+			.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+			.replace(/[^a-z0-9\s-]/g, '')
+			.replace(/\s+/g, '-')
+			.trim('-');
+	}
+
+	form.addEventListener('submit', function (e) {
+		var params = new URLSearchParams(new FormData(form));
+
+		var op = params.get('adinco_operacion');
+		params.delete('adinco_operacion');
+
+		var tipos = params.getAll('adinco_tipo[]');
+		params.delete('adinco_tipo[]');
+
+		var segs = [];
+		if (op && op !== '') { segs.push(slug(op)); }
+		if (tipos.length === 1) { segs.push(slug(tipos[0])); }
+
+		// Si hay más de un tipo, no entran al path; van como query.
+		if (tipos.length > 1) {
+			tipos.forEach(function (t) { params.append('adinco_tipo[]', t); });
+		}
+
+		var url = '/propiedades/' + segs.join('/') + '/';
+		var qs = params.toString();
+		window.location.href = url + (qs ? '?' + qs : '');
+		e.preventDefault();
+	});
 })();

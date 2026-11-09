@@ -38,6 +38,7 @@
 	--adinco-on-primary:       var(--ast-global-color-4, #FFFFFF);
 
 	/* Gaps */
+	--adinco-gap-s: 5px;
 	--adinco-gap: 10px;
 	--adinco-gap-m: 15px;
 	--adinco-gap-l: 20px;
@@ -162,7 +163,7 @@
 }
 
 .adinco-btn {
-	display: inline-block;
+	
 	text-align: center;
 	width: 100%;
 	padding: 10px 16px;
@@ -176,6 +177,11 @@
 	margin-top: auto;
 	line-height: 1.1em;
 	border: 1px solid transparent;
+
+	display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--adinco-gap-s);
 	&:hover {
 		background: var(--adinco-primary-hover);
 		color: var(--adinco-on-primary);
@@ -187,15 +193,15 @@
 	color: var(--adinco-primary);
 	border: 1px solid var(--adinco-primary);
 	&:hover {
-		border-color: var(--adinco-on-primary);
+		border-color: var(--adinco-primary-hover);
 	}
 }
 
 .adinco-btn-sm {
 	padding: var(--adinco-gap);
 }
-.adinco-btn-lg {
-	padding: var(--adinco-gap-l);
+.adinco-btn-m {
+	padding: var(--adinco-gap-m);
 }
 
 /* Ficha de Propiedad Individual (Single) */
@@ -582,6 +588,7 @@
 	border-radius: 8px;
 	overflow: hidden;
 	cursor: zoom-in;
+	border: 1px solid var(--adinco-border);
 }
 
 .adinco-gallery-item img {
@@ -703,7 +710,7 @@
 	height: 46px;
 	border: none;
 	border-radius: 50%;
-	background: rgba(255, 255, 255, 0.14);
+	background: var(--adinco-primary);
 	color: var(--adinco-on-primary);
 	font-size: 1.6rem;
 	line-height: 1;
@@ -715,7 +722,7 @@
 }
 
 .adinco-modal-nav:hover {
-	background: rgba(255, 255, 255, 0.28);
+	background: var(--adinco-primary-hover);
 }
 
 .adinco-modal-prev {

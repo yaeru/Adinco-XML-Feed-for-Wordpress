@@ -34,7 +34,7 @@ class Adinco_Catalog {
             $es_operacion = false;
             if ($val_clean !== '') {
                 foreach ($operaciones_disponibles as $op) {
-                    if (strcasecmp($op, $val_clean) === 0) {
+                    if (self::slugify($op) === self::slugify($val_clean)) {
                         $qv_operacion = $op;
                         $es_operacion = true;
                         break;
@@ -42,7 +42,7 @@ class Adinco_Catalog {
                 }
                 if (!$es_operacion) {
                     foreach ($tipos_disponibles as $t) {
-                        if (strcasecmp($t, $val_clean) === 0) {
+                        if (self::slugify($t) === self::slugify($val_clean)) {
                             $qv_tipo = $t;
                             break;
                         }
@@ -61,7 +61,7 @@ class Adinco_Catalog {
                 if (!is_scalar($qvt)) continue;
                 $str_qvt = (string)$qvt;
                 foreach ($tipos_disponibles as $t) {
-                    if (strcasecmp($t, $str_qvt) === 0 && !in_array($t, $filtro_tipo, true)) {
+                    if (self::slugify($t) === self::slugify($str_qvt) && !in_array($t, $filtro_tipo, true)) {
                         $filtro_tipo[] = $t;
                         break;
                     }
@@ -108,7 +108,7 @@ class Adinco_Catalog {
             if (!empty($filtro_tipo)) {
                 $match_tipo = false;
                 foreach ($filtro_tipo as $ft) {
-                    if (strcasecmp($prop['property_type'] ?? '', $ft) === 0) {
+                    if (self::slugify($prop['property_type'] ?? '') === self::slugify($ft)) {
                         $match_tipo = true;
                         break;
                     }
@@ -116,7 +116,7 @@ class Adinco_Catalog {
                 if (!$match_tipo) return false;
             }
 
-            if (!empty($filtro_operacion) && strcasecmp($prop['type'] ?? '', $filtro_operacion) !== 0) {
+            if (!empty($filtro_operacion) && self::slugify($prop['type'] ?? '') !== self::slugify($filtro_operacion)) {
                 return false;
             }
 
@@ -434,5 +434,24 @@ class Adinco_Catalog {
         </div>
         <?php
         return ob_get_clean();
+    }
+
+    /**
+     * Normaliza un texto a un "slug" para comparar valores de catálogo:
+     * minúsculas, sin acentos/ñ, guiones en vez de espacios y sin signos.
+     * Galpón -> galpon | Fondo de Comercio -> fondo-de-comercio.
+     */
+    private static function slugify($str) {
+        $str = strtolower(trim((string) $str));
+        $map = array(
+            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
+            'ü' => 'u', 'ñ' => 'n',
+            'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u',
+            'Ü' => 'u', 'Ñ' => 'n',
+        );
+        $str = strtr($str, $map);
+        $str = preg_replace('/[^a-z0-9\s-]+/u', '', $str);
+        $str = preg_replace('/[\s]+/', '-', trim($str));
+        return trim($str, '-');
     }
 }

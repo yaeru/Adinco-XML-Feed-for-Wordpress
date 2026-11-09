@@ -79,13 +79,19 @@ class Adinco_Rewrites {
                 $operaciones = array_unique(array_column($properties, 'type'));
                 $es_op = false;
                 foreach ($operaciones as $o) {
-                    if (strcasecmp($o, $op) === 0) {
+                    if (self::slugify($o) === self::slugify($op)) {
                         $es_op = true;
                         break;
                     }
                 }
                 if (!$es_op) {
-                    $tipo = $op;
+                    // Es un tipo: usar el valor real (no el slug) para el título.
+                    foreach (array_unique(array_column($properties, 'property_type')) as $t) {
+                        if (self::slugify($t) === self::slugify($op)) {
+                            $tipo = $t;
+                            break;
+                        }
+                    }
                     $op = '';
                 }
             }
@@ -256,5 +262,23 @@ class Adinco_Rewrites {
         }
 
         return implode(', ', array_filter($clean_items));
+    }
+
+    /**
+     * Normaliza un texto a un "slug" (minúsculas, sin acentos/ñ, guiones en
+     * vez de espacios) para comparar la URL amigable con los valores reales.
+     */
+    private static function slugify($str) {
+        $str = strtolower(trim((string) $str));
+        $map = array(
+            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
+            'ü' => 'u', 'ñ' => 'n',
+            'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u',
+            'Ü' => 'u', 'Ñ' => 'n',
+        );
+        $str = strtr($str, $map);
+        $str = preg_replace('/[^a-z0-9\s-]+/u', '', $str);
+        $str = preg_replace('/[\s]+/', '-', trim($str));
+        return trim($str, '-');
     }
 }
