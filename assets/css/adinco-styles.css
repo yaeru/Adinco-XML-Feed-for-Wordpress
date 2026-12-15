@@ -344,6 +344,17 @@
 	display: none;
 }
 
+/* Escritorio/tablet ancha: los dos contenedores no crean caja propia; sus
+   campos se suman al flujo único de la barra y envuelven parejo (una sola
+   fila que se reparte sin huecos a la derecha). En mobile se mantiene la
+   separación top + off-canvas. */
+@media (min-width: 993px) {
+	.adinco-filters-top,
+	.adinco-filters-fields {
+		display: contents;
+	}
+}
+
 .adinco-filter-group {
 	display: flex;
 	flex-direction: column;
@@ -1046,7 +1057,7 @@
 .adinco-filters-top > .adinco-filter-group,
 .adinco-filters-fields > .adinco-filter-group {
 	flex: 1 1 0%;
-	/*min-width: 0;*/
+	min-width: 130px;
 }
 
 .adinco-filters-top > .adinco-filter-group > input[type="search"],
