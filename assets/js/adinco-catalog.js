@@ -1,7 +1,9 @@
 /**
- * Adinco - Dropdowns de filtros del catálogo.
- * Cierran al hacer click fuera, solo uno abierto a la vez, y el trigger
- * muestra un resumen de la selección actual. Esc cierra todo.
+ * Adinco - Filtros del catálogo.
+ *  - Dropdowns (uno abierto a la vez, cierre al click fuera/Esc, resumen en el trigger).
+ *  - Off-canvas móvil + badge de filtros activos.
+ *  - Filtrado instantáneo por AJAX (sin recargar): reemplaza sólo los resultados.
+ *    Mantiene el envío normal como fallback si no hay resultados en la página.
  */
 (function () {
 	'use strict';
@@ -11,31 +13,14 @@
 		return;
 	}
 
-	// Limpiar inputs vacíos o sin selección real antes de enviar
-	form.addEventListener('submit', function (e) {
-		var inputs = form.querySelectorAll('input, select');
-		for (var i = 0; i < inputs.length; i++) {
-			var input = inputs[i];
-			if (!input) continue;
+	// Contenedor de resultados (sólo existe en la página del catálogo).
+	var resultsEl = document.getElementById('adinco-results');
+	var perPage = (resultsEl && resultsEl.dataset && parseInt(resultsEl.dataset.perPage, 10)) || 6;
+	var restUrl = (window.AdincoAjax && window.AdincoAjax.restUrl)
+		? window.AdincoAjax.restUrl
+		: (location.origin + '/wp-json/adinco/v1/resultados');
 
-			// 1. Si es input de texto/búsqueda/número vacío
-			if ((input.type === 'text' || input.type === 'search' || input.type === 'number') && input.value.trim() === '') {
-				input.removeAttribute('name');
-			}
-			// 2. Si es un select sin valor
-			else if (input.tagName === 'SELECT' && input.value === '') {
-				input.removeAttribute('name');
-			}
-			// 3. Si es un radio o checkbox:
-			// Si NO está tildado O si está tildado pero su valor es un string vacío (ej: "Todas", "Ambas")
-			else if (input.type === 'radio' || input.type === 'checkbox') {
-				if (!input.checked || input.value === '') {
-					input.removeAttribute('name');
-				}
-			}
-		}
-	});
-
+	// ---------- Dropdowns ----------
 	var drops = Array.prototype.slice.call(form.querySelectorAll('[data-filter]'));
 
 	function panelOf(d) { return d.querySelector('.adinco-drop-panel'); }
@@ -124,42 +109,7 @@
 		}
 	});
 
-	// ---------- Envío con URL amigable ----------
-	// Operación y Tipo (1 solo) van en el path (/propiedades/venta/casa/);
-	// el resto de los filtros se mantienen como query string.
-	function slug(str) {
-		return String(str).toLowerCase()
-			.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-			.replace(/[^a-z0-9\s-]/g, '')
-			.replace(/\s+/g, '-')
-			.trim('-');
-	}
-
-	form.addEventListener('submit', function (e) {
-		var params = new URLSearchParams(new FormData(form));
-
-		var op = params.get('adinco_operacion');
-		params.delete('adinco_operacion');
-
-		var tipos = params.getAll('adinco_tipo[]');
-		params.delete('adinco_tipo[]');
-
-		var segs = [];
-		if (op && op !== '') { segs.push(slug(op)); }
-		if (tipos.length === 1) { segs.push(slug(tipos[0])); }
-
-		// Si hay más de un tipo, no entran al path; van como query.
-		if (tipos.length > 1) {
-			tipos.forEach(function (t) { params.append('adinco_tipo[]', t); });
-		}
-
-		var url = '/propiedades/' + segs.join('/') + '/';
-		var qs = params.toString();
-		window.location.href = url + (qs ? '?' + qs : '');
-		e.preventDefault();
-	});
-
-	// ---------- Off-canvas móvil de filtros ----------
+	// ---------- Off-canvas móvil ----------
 	var toggle = form.querySelector('.adinco-filters-toggle');
 	var closeBtn = form.querySelector('.adinco-filters-close');
 
@@ -178,7 +128,7 @@
 		closeBtn.addEventListener('click', function () { setOffcanvas(false); });
 	}
 
-	// Badge: cantidad de filtros activos (se actualiza en vivo).
+	// ---------- Badge de filtros activos ----------
 	function countActive() {
 		var n = 0;
 		var v = function (sel) { var el = form.querySelector(sel); return el ? el.value : ''; };
@@ -205,10 +155,156 @@
 		if (n > 0) { b.textContent = n; b.hidden = false; } else { b.hidden = true; }
 	}
 
-	form.addEventListener('change', updateBadge);
+	// ---------- URLs amigables ----------
+	function slug(str) {
+		return String(str).toLowerCase()
+			.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+			.replace(/[^a-z0-9\s-]/g, '')
+			.replace(/\s+/g, '-')
+			.trim('-');
+	}
+
+	// Pares [name, value] de sólo los filtros con valor (sin mutar el DOM).
+	function collectParams() {
+		var out = [];
+		var els = form.querySelectorAll('input, select');
+		for (var i = 0; i < els.length; i++) {
+			var el = els[i];
+			if (!el.name || el.disabled) { continue; }
+			if (el.type === 'checkbox' || el.type === 'radio') {
+				if (el.checked && el.value !== '') { out.push([el.name, el.value]); }
+			} else if (el.tagName === 'SELECT') {
+				if (el.value !== '') { out.push([el.name, el.value]); }
+			} else if ((el.value || '').trim() !== '') {
+				out.push([el.name, el.value]);
+			}
+		}
+		return out;
+	}
+
+	// Construye la URL amigable (/propiedades/op/tipo/?resto=...).
+	function buildFriendlyUrl(pairs, paged) {
+		var op = '', tipos = [], rest = [];
+		pairs.forEach(function (p) {
+			if (p[0] === 'adinco_operacion') { op = p[1]; }
+			else if (p[0] === 'adinco_tipo[]') { tipos.push(p[1]); }
+			else { rest.push(p); }
+		});
+
+		var segs = [];
+		if (op) { segs.push(slug(op)); }
+		if (tipos.length === 1) { segs.push(slug(tipos[0])); }
+		if (tipos.length > 1) { tipos.forEach(function (t) { rest.push(['adinco_tipo[]', t]); }); }
+		if (paged && paged > 1) { rest.push(['paged_adinco', paged]); }
+
+		var path = '/propiedades/' + (segs.length ? segs.join('/') + '/' : '');
+		var q = new URLSearchParams();
+		rest.forEach(function (p) { q.append(p[0], p[1]); });
+		var qs = q.toString();
+		return path + (qs ? '?' + qs : '');
+	}
+
+	// ---------- AJAX: filtrado instantáneo ----------
+	var currentReq = null;
+
+	function setLoading(on) {
+		if (!resultsEl) { return; }
+		resultsEl.style.opacity = on ? '0.5' : '';
+		resultsEl.style.pointerEvents = on ? 'none' : '';
+	}
+
+	function fetchResults(paged) {
+		if (!resultsEl) { return; }
+
+		var params = new URLSearchParams();
+		collectParams().forEach(function (p) { params.append(p[0], p[1]); });
+		params.set('adinco_per_page', perPage);
+		if (paged && paged > 1) { params.set('paged_adinco', paged); }
+
+		var url = restUrl + (restUrl.indexOf('?') > -1 ? '&' : '?') + params.toString();
+
+		if (currentReq) { currentReq.abort(); }
+		var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+		currentReq = ctrl;
+		setLoading(true);
+
+		fetch(url, {
+			signal: ctrl ? ctrl.signal : undefined,
+			headers: { 'Accept': 'application/json' }
+		})
+			.then(function (r) {
+				if (!r.ok) { throw new Error('HTTP ' + r.status); }
+				return r.json();
+			})
+			.then(function (data) {
+				resultsEl.innerHTML = data.html;
+				updateBadge();
+				try {
+					history.pushState({ paged: paged || 1 }, '', buildFriendlyUrl(collectParams(), paged));
+				} catch (err) { /* pushState puede fallar en some contexts */ }
+			})
+			.catch(function (err) {
+				if (err && err.name === 'AbortError') { return; }
+				// Fallback: navegación normal si falla la petición.
+				window.location.href = buildFriendlyUrl(collectParams(), paged);
+			})
+			.finally(function () { if (ctrl === currentReq) { setLoading(false); } });
+	}
+
+	// Paginación AJAX (delegado: los links se regeneran en cada resultado).
+	if (resultsEl) {
+		resultsEl.addEventListener('click', function (e) {
+			var a = e.target.closest ? e.target.closest('a.adinco-page-num') : null;
+			if (!a) { return; }
+			e.preventDefault();
+			var href = a.getAttribute('href') || '';
+			var m = /[?&]paged_adinco=([0-9]+)/.exec(href);
+			fetchResults(m ? parseInt(m[1], 10) : 1);
+			if (resultsEl.scrollIntoView) { resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+		});
+	}
+
+	// Al volver atrás/adelante, recargamos para reflejar la URL.
+	window.addEventListener('popstate', function () { window.location.reload(); });
+
+	// ---------- Interacción ----------
+	// Envío: AJAX si hay resultados; si no (p.ej. bloque del home), navegación normal.
+	form.addEventListener('submit', function (e) {
+		e.preventDefault();
+		if (resultsEl) {
+			if (form.classList.contains('is-open')) { setOffcanvas(false); }
+			updateBadge();
+			fetchResults(1);
+		} else {
+			window.location.href = buildFriendlyUrl(collectParams(), 1);
+		}
+	});
+
+	// Texto/número: filtra al escribir (con debounce).
+	var typeTimer = null;
+	form.addEventListener('input', function (e) {
+		var el = e.target;
+		if (!el || (el.type !== 'search' && el.type !== 'text' && el.type !== 'number')) { return; }
+		updateBadge();
+		if (!resultsEl) { return; }
+		clearTimeout(typeTimer);
+		typeTimer = setTimeout(function () { fetchResults(1); }, 400);
+	});
+
+	// Selects / radios / checkboxes: al cambiar.
+	form.addEventListener('change', function (e) {
+		var el = e.target;
+		if (!el) { return; }
+		updateBadge();
+		if (!resultsEl) { return; }
+		if (el.tagName === 'SELECT' || el.type === 'radio' || el.type === 'checkbox') {
+			fetchResults(1);
+		}
+	});
+
 	updateBadge();
 
-	// Cerrar off-canvas con Esc también.
+	// Esc cierra off-canvas.
 	document.addEventListener('keydown', function (e) {
 		if (e.key === 'Escape') {
 			setOffcanvas(false);

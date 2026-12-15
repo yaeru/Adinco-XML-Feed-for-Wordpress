@@ -3,7 +3,7 @@
  * Plugin Name:       Adinco XML Feed Reader
  * Plugin URI:        https://quierohacertuweb.com/
  * Description:       Integración ligera de feed XML de Adinco CRM con caché JSON local, URLs virtuales compatibles y shortcode dinámico.
- * Version:           1.3.5
+ * Version:           1.3.6
  * Author:            Yael Duckwen
  * Author URI:        https://quierohacertuweb.com/
  * Text Domain:       adinco-xml-feed
@@ -62,6 +62,9 @@ add_action('wp_enqueue_scripts', function() {
     $js_catalog_path = ADINCO_PATH . 'assets/js/adinco-catalog.js';
     $adinco_catalog_js = file_exists($js_catalog_path) ? filemtime($js_catalog_path) : ADINCO_VERSION;
     wp_enqueue_script('adinco-catalog', ADINCO_URL . 'assets/js/adinco-catalog.js', array(), $adinco_catalog_js, true);
+    wp_localize_script('adinco-catalog', 'AdincoAjax', array(
+        'restUrl' => esc_url_raw(rest_url('adinco/v1/resultados')),
+    ));
 
     // Cargar Leaflet y script de single solo si se está consultando una propiedad
     if (get_query_var('adinco_prop_id')) {

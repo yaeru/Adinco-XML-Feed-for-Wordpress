@@ -16,6 +16,9 @@ class Adinco_Filtros {
     /** @var array Propiedades sin filtrar. */
     public $properties = array();
 
+    /** @var array|null Parámetros explícitos (REST). Si null usa $_GET + query vars. */
+    public $params = null;
+
     // Estado capturado.
     public $filtro_busqueda = '';
     public $filtro_operacion = '';
@@ -56,8 +59,9 @@ class Adinco_Filtros {
     /** @var array Resultado del filtrado. */
     public $filtered = array();
 
-    public function __construct($properties) {
+    public function __construct($properties, $params = null) {
         $this->properties = $properties;
+        $this->params = is_array($params) ? $params : null;
 
         $this->th_today  = strtotime('today');
         $this->th_ayer   = strtotime('yesterday');
@@ -76,8 +80,12 @@ class Adinco_Filtros {
     }
 
     private function capture() {
-        $qv_operacion = get_query_var('adinco_operacion');
-        $qv_tipo      = get_query_var('adinco_tipo');
+        // ¿Usamos el estado global de la página o parámetros explícitos (REST)?
+        $use_qv = ($this->params === null);
+        $src    = $use_qv ? $_GET : $this->params;
+
+        $qv_operacion = $use_qv ? get_query_var('adinco_operacion') : '';
+        $qv_tipo      = $use_qv ? get_query_var('adinco_tipo') : '';
 
         $this->tipos_disponibles = array_unique(array_column($this->properties, 'property_type'));
         $this->operaciones_disponibles = array_unique(array_column($this->properties, 'type'));
@@ -108,7 +116,7 @@ class Adinco_Filtros {
             }
         }
 
-        $this->filtro_busqueda = isset($_GET['adinco_busqueda']) ? sanitize_text_field($_GET['adinco_busqueda']) : '';
+        $this->filtro_busqueda = isset($src['adinco_busqueda']) ? sanitize_text_field($src['adinco_busqueda']) : '';
 
         // Tipo: siempre array plano de strings (query var + GET).
         $this->filtro_tipo = array();
@@ -124,8 +132,8 @@ class Adinco_Filtros {
                 }
             }
         }
-        if (!empty($_GET['adinco_tipo'])) {
-            foreach ((array) $_GET['adinco_tipo'] as $_t) {
+        if (!empty($src['adinco_tipo'])) {
+            foreach ((array) $src['adinco_tipo'] as $_t) {
                 if (!is_scalar($_t)) { continue; }
                 $sanitized_t = sanitize_text_field((string) $_t);
                 if (!in_array($sanitized_t, $this->filtro_tipo, true)) {
@@ -136,31 +144,31 @@ class Adinco_Filtros {
 
         $this->filtro_operacion = is_scalar($qv_operacion) && !empty($qv_operacion)
             ? sanitize_text_field((string) $qv_operacion)
-            : (isset($_GET['adinco_operacion']) ? sanitize_text_field($_GET['adinco_operacion']) : '');
+            : (isset($src['adinco_operacion']) ? sanitize_text_field($src['adinco_operacion']) : '');
 
-        $this->filtro_moneda = isset($_GET['adinco_moneda']) ? sanitize_text_field($_GET['adinco_moneda']) : '';
+        $this->filtro_moneda = isset($src['adinco_moneda']) ? sanitize_text_field($src['adinco_moneda']) : '';
 
-        $this->raw_desde = isset($_GET['adinco_desde']) ? sanitize_text_field($_GET['adinco_desde']) : '';
-        $this->raw_hasta = isset($_GET['adinco_hasta']) ? sanitize_text_field($_GET['adinco_hasta']) : '';
+        $this->raw_desde = isset($src['adinco_desde']) ? sanitize_text_field($src['adinco_desde']) : '';
+        $this->raw_hasta = isset($src['adinco_hasta']) ? sanitize_text_field($src['adinco_hasta']) : '';
         $this->filtro_desde = ($this->raw_desde !== '') ? (float) str_replace(',', '.', $this->raw_desde) : null;
         $this->filtro_hasta = ($this->raw_hasta !== '') ? (float) str_replace(',', '.', $this->raw_hasta) : null;
 
         // Más filtros.
-        $this->filtro_ambientes = isset($_GET['adinco_ambientes']) ? sanitize_text_field($_GET['adinco_ambientes']) : '';
-        $this->filtro_banos = isset($_GET['adinco_banos']) ? sanitize_text_field($_GET['adinco_banos']) : '';
+        $this->filtro_ambientes = isset($src['adinco_ambientes']) ? sanitize_text_field($src['adinco_ambientes']) : '';
+        $this->filtro_banos = isset($src['adinco_banos']) ? sanitize_text_field($src['adinco_banos']) : '';
 
         $this->filtro_servicios = array();
-        if (!empty($_GET['adinco_servicio'])) {
-            foreach ((array) $_GET['adinco_servicio'] as $_s) {
+        if (!empty($src['adinco_servicio'])) {
+            foreach ((array) $src['adinco_servicio'] as $_s) {
                 if (is_scalar($_s)) {
                     $this->filtro_servicios[] = sanitize_text_field((string) $_s);
                 }
             }
         }
 
-        $this->filtro_fecha = isset($_GET['adinco_fecha']) ? sanitize_text_field($_GET['adinco_fecha']) : '';
-        $this->filtro_antiguedad = isset($_GET['adinco_antiguedad']) ? sanitize_text_field($_GET['adinco_antiguedad']) : '';
-        $this->filtro_condicion = isset($_GET['adinco_condicion']) ? sanitize_text_field($_GET['adinco_condicion']) : '';
+        $this->filtro_fecha = isset($src['adinco_fecha']) ? sanitize_text_field($src['adinco_fecha']) : '';
+        $this->filtro_antiguedad = isset($src['adinco_antiguedad']) ? sanitize_text_field($src['adinco_antiguedad']) : '';
+        $this->filtro_condicion = isset($src['adinco_condicion']) ? sanitize_text_field($src['adinco_condicion']) : '';
     }
 
     private function build_options() {
