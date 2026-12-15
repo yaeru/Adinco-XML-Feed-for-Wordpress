@@ -4,6 +4,12 @@
  *
  * Lo usan tanto el shortcode del catálogo como el bloque de búsqueda.
  * Espera $ad (instancia de Adinco_Filtros) y opcionalmente $adinco_form_action.
+ *
+ * Estructura para responsive:
+ *  - En escritorio todo vive en una sola barra (top + fields en fila).
+ *  - En mobile, la parte "siempre visible" (.adinco-filters-top: búsqueda,
+ *    operación y tipo) queda fuera del off-canvas, y el resto (precio,
+ *    más filtros y aplicar) se abre al pulsar "Filtros".
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -18,32 +24,10 @@ $a = $ad; // alias corto
 ?>
 <form method="get" action="<?php echo esc_url($adinco_form_action); ?>" class="adinco-filters-form">
 
-    <!-- Botón móvil: abre/cierra el off-canvas de filtros (< 993px) -->
-    <div class="adinco-filters-mobile-trigger">
-        <button type="button" class="adinco-filters-toggle" aria-expanded="false" aria-controls="adinco-filters-fields">
-            <span class="adinco-filters-toggle-label">Filtros</span>
-            <?php if ($a->filtros_activos): ?>
-                <span class="adinco-filters-badge"><?php echo esc_html($a->filtros_activos); ?></span>
-            <?php endif; ?>
-        </button>
-    </div>
+    <!--  BARRA SUPERIOR (visible siempre, sobre todo en mobile) -->
+    <div class="adinco-filters-top">
 
-    <!-- Contenedor de campos: fila en escritorio, off-canvas en móvil -->
-    <div class="adinco-filters-fields" id="adinco-filters-fields">
-        <div class="adinco-filters-fields-header">
-            <strong>Filtrar propiedades</strong>
-            <button type="button" class="adinco-filters-close" aria-label="Cerrar filtros">&times;</button>
-        </div>
-
-        <!-- 1. Buscador ciudad / barrio -->
-        <div class="adinco-filter-group adinco-filter-search">
-            <label for="adinco_busqueda">Ciudad o barrio</label>
-            <input type="search" name="adinco_busqueda" id="adinco_busqueda"
-                   placeholder="Ej: Palermo, Recoleta..."
-                   value="<?php echo esc_attr($a->filtro_busqueda); ?>">
-        </div>
-
-        <!-- 2. Operación (dropdown con radios) -->
+        <!-- 1. Operación (dropdown con radios) -->
         <div class="adinco-filter-group adinco-drop adinco-drop--one" data-filter="operacion">
             <span class="adinco-drop-label">Operación</span>
             <button type="button" class="adinco-drop-trigger" aria-haspopup="listbox" aria-expanded="false">
@@ -60,7 +44,7 @@ $a = $ad; // alias corto
             </div>
         </div>
 
-        <!-- 3. Tipo de propiedad (dropdown con checkboxes, multi) -->
+        <!-- 2. Tipo de propiedad (dropdown con checkboxes, multi) -->
         <div class="adinco-filter-group adinco-drop" data-filter="tipo">
             <span class="adinco-drop-label">Tipo de Propiedad</span>
             <button type="button" class="adinco-drop-trigger" aria-haspopup="listbox" aria-expanded="false">
@@ -76,7 +60,36 @@ $a = $ad; // alias corto
             </div>
         </div>
 
-        <!-- 4. Precio (dropdown: moneda + rango) -->
+        <!-- 3. Buscador ciudad / barrio -->
+        <div class="adinco-filter-group adinco-filter-search">
+            <label for="adinco_busqueda">Ciudad o barrio</label>
+            <input type="search" name="adinco_busqueda" id="adinco_busqueda"
+                   placeholder="Ciudad o barrio..."
+                   value="<?php echo esc_attr($a->filtro_busqueda); ?>">
+        </div>
+
+        <!-- 4. Acciones móviles: Filtros (abre off-canvas) + Buscar (aplica) -->
+        <div class="adinco-filters-top-actions">
+            <button type="button" class="adinco-filters-toggle adinco-btn adinco-btn-m" aria-expanded="false" aria-controls="adinco-filters-fields">
+                <span class="adinco-filters-toggle-label">Filtros</span>
+                <?php if ($a->filtros_activos): ?>
+                    <span class="adinco-filters-badge"><?php echo esc_html($a->filtros_activos); ?></span>
+                <?php endif; ?>
+            </button>
+            <button type="submit" class="adinco-btn-filter adinco-btn adinco-btn-m">
+                Buscar
+            </button>
+        </div>
+    </div>
+
+    <!-- CAMPOS ADICIONALES (off-canvas en mobile, en barra en desktop) -->
+    <div class="adinco-filters-fields" id="adinco-filters-fields">
+        <div class="adinco-filters-fields-header">
+            <strong>Más filtros</strong>
+            <button type="button" class="adinco-filters-close" aria-label="Cerrar filtros">&times;</button>
+        </div>
+
+        <!-- 5. Precio (dropdown: moneda + rango) -->
         <div class="adinco-filter-group adinco-drop" data-filter="precio">
             <span class="adinco-drop-label">Precio</span>
             <button type="button" class="adinco-drop-trigger" aria-haspopup="true" aria-expanded="false">
@@ -103,7 +116,7 @@ $a = $ad; // alias corto
             </div>
         </div>
 
-        <!-- 5. Más filtros (dropdown) -->
+        <!-- 6. Más filtros (dropdown) -->
         <div class="adinco-filter-group adinco-drop" data-filter="more">
             <span class="adinco-drop-label">Más filtros</span>
             <button type="button" class="adinco-drop-trigger" aria-haspopup="true" aria-expanded="false">
@@ -172,10 +185,10 @@ $a = $ad; // alias corto
         </div>
 
         <div class="adinco-filter-submit">
-            <button type="submit" class="adinco-btn adinco-btn-primary adinco-btn-filter">Filtrar</button>
+            <button type="submit" class="adinco-btn-filter adinco-btn adinco-btn-sm">Buscar</button>
             <?php if ($a->has_filters): ?>
-                <a href="<?php echo esc_url($adinco_form_action); ?>" class="adinco-btn adinco-btn-outline adinco-btn-reset">Limpiar</a>
+                <a href="<?php echo esc_url($adinco_form_action); ?>" class="adinco-btn-reset adinco-btn adinco-btn-outline adinco-btn-sm">Limpiar</a>
             <?php endif; ?>
         </div>
-    </div><!-- /.adinco-filters-fields -->
+    </div>
 </form>

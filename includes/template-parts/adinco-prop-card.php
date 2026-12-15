@@ -35,21 +35,20 @@ $wa_phone = isset($seller['phone']) ? preg_replace('/[^0-9]/', '', $seller['phon
 		<h4 class="adinco-card-title">
 			<a href="<?php echo esc_url($link); ?>"><?php echo esc_html($prop['title']); ?></a>
 		</h4>
-		<p class="adinco-text-muted">
+		<p class="adinco-card-location adinco-text-muted">
+			<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><title>location</title><path fill="currentColor" d="M12 11.5A2.5 2.5 0 0 1 9.5 9A2.5 2.5 0 0 1 12 6.5A2.5 2.5 0 0 1 14.5 9a2.5 2.5 0 0 1-2.5 2.5M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7"/></svg>
 			<?php echo esc_html( $prop['neighborhood'] . ', ' .$prop['city']); ?>
 		</p>
 
 
 
 		<div class="adinco-card-contact-buttons adinco-contact-buttons">
+
 			<?php if (!empty($wa_phone)): ?>
-				<!-- <a href="tel:+<?php echo esc_attr($wa_phone); ?>"
-					class="adinco-btn adinco-btn-primary adinco-btn-sm" target="_blank" rel="noopener">
-					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-phone" viewBox="0 0 16 16">
-						<path d="M11 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM5 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
-						<path d="M8 14a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
-					</svg>
-				</a> -->
+				<a href="tel:+<?php echo esc_attr($wa_phone); ?>"
+					class="adinco-btn adinco-btn-primary adinco-btn-outline adinco-btn-sm" target="_blank" rel="noopener">
+					<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><title>baseline-phone</title><path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24c1.12.37 2.33.57 3.57.57c.55 0 1 .45 1 1V20c0 .55-.45 1-1 1c-9.39 0-17-7.61-17-17c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1c0 1.25.2 2.45.57 3.57c.11.35.03.74-.25 1.02z"/></svg>
+				</a>
 			<?php endif; ?>
 
 			<?php if (!empty($wa_phone)): ?>
@@ -65,13 +64,15 @@ $wa_phone = isset($seller['phone']) ? preg_replace('/[^0-9]/', '', $seller['phon
 
 			<?php if (!empty($seller['email'])): ?>
 				<a href="mailto:<?php echo esc_attr($seller['email']); ?>?subject=Consulta%20por%20propiedad:%20<?php echo rawurlencode($prop['title']); ?>%20(ID:%20<?php echo esc_attr($prop['id']); ?>)"
-					class="adinco-btn adinco-btn-outline adinco-btn-sm">
+					class="adinco-btn adinco-btn-info adinco-btn-outlin adinco-btn-sm">
 					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope" viewBox="0 0 16 16">
 						<path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>
 					</svg>
-					Escribir
+					Contactar
 				</a>
 			<?php endif; ?>
+
+			
 
             <!-- <a href="<?php echo esc_url($link); ?>" class="adinco-btn">
                 Ver Propiedad

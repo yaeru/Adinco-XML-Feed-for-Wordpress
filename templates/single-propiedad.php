@@ -222,7 +222,7 @@ $property = Adinco_Cache::get_property_by_id($prop_id);
 			<div class="adinco-modal-thumbs" role="listbox" aria-label="Miniaturas"></div>
 
 			<?php if (!empty($property['videos'])): ?>
-				<div class="adinco-modal-videos">
+				<!-- <div class="adinco-modal-videos">
 					<span class="adinco-modal-videos-title">Videos</span>
 					<div class="adinco-modal-videos-list">
 						<?php foreach ($property['videos'] as $video): ?>
@@ -238,7 +238,7 @@ $property = Adinco_Cache::get_property_by_id($prop_id);
 								<?php endif; ?>
 							<?php endforeach; ?>
 						</div>
-					</div>
+					</div> -->
 				<?php endif; ?>
 			</div>
 
