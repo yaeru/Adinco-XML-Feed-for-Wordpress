@@ -20,6 +20,19 @@
 		? window.AdincoAjax.restUrl
 		: (location.origin + '/wp-json/adinco/v1/resultados');
 
+	// ---------- Mapa: referencias y estado ----------
+	var mapEl = document.getElementById('adinco-map');
+	var mapWrap = document.getElementById('adinco-map-wrap');
+	var catalogContainer = form.closest ? form.closest('.adinco-catalog-container') : null;
+	var tileUrl = (window.AdincoAjax && window.AdincoAjax.tileUrl) ? window.AdincoAjax.tileUrl : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+	var tileAttr = (window.AdincoAjax && window.AdincoAjax.tileAttr) ? window.AdincoAjax.tileAttr : '&copy; OpenStreetMap';
+	var latestMarkers = [];
+	try {
+		latestMarkers = (mapEl && mapEl.dataset && mapEl.dataset.markers) ? JSON.parse(mapEl.dataset.markers) : [];
+	} catch (e) { latestMarkers = []; }
+	var leafletMap = null;
+	var clusterGroup = null;
+
 	// ---------- Dropdowns ----------
 	var drops = Array.prototype.slice.call(form.querySelectorAll('[data-filter]'));
 
@@ -270,6 +283,14 @@
 			})
 			.then(function (data) {
 				resultsEl.innerHTML = data.html;
+				if (typeof data.found !== 'undefined') {
+					var cnt = catalogContainer ? catalogContainer.querySelector('.adinco-count strong') : null;
+					if (cnt) { cnt.textContent = data.found; }
+				}
+				if (data.markers) {
+					latestMarkers = data.markers;
+					if (leafletMap) { renderMarkers(latestMarkers); }
+				}
 				updateBadge();
 				try {
 					history.pushState({ paged: paged || 1 }, '', buildFriendlyUrl(collectParams(), paged));
@@ -294,6 +315,101 @@
 			fetchResults(m ? parseInt(m[1], 10) : 1);
 			if (resultsEl.scrollIntoView) { resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 		});
+	}
+
+	// ---------- Mapa (Leaflet + clustering) ----------
+	function escapeHtml(s) {
+		return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+		});
+	}
+
+	function popupHtml(m) {
+		var thumb = m.thumb ? '<img class="adinco-pop-thumb" src="' + escapeHtml(m.thumb) + '" alt="" loading="lazy">' : '';
+		var addr = [m.address, m.city].filter(Boolean).join(', ');
+		return '<div class="adinco-pop">'
+			+ thumb
+			+ '<div class="adinco-pop-body">'
+			+ '<span class="adinco-pop-price">' + escapeHtml(m.price) + '</span>'
+			+ '<strong class="adinco-pop-title">' + escapeHtml(m.title) + '</strong>'
+			+ (addr ? '<span class="adinco-pop-addr">' + escapeHtml(addr) + '</span>' : '')
+			+ '<a class="adinco-btn" href="' + escapeHtml(m.url) + '">Ver propiedad</a>'
+			+ '</div></div>';
+	}
+
+	function renderMarkers(markers) {
+		if (!leafletMap) { return; }
+		if (clusterGroup) { leafletMap.removeLayer(clusterGroup); }
+		clusterGroup = (typeof L.markerClusterGroup === 'function')
+			? L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 50 })
+			: L.layerGroup();
+		var bounds = [];
+		(markers || []).forEach(function (m) {
+			if (!m.lat || !m.lng) { return; }
+			var mk = L.marker([m.lat, m.lng]);
+			mk.bindPopup(popupHtml(m), { maxWidth: 260, minWidth: 210 });
+			clusterGroup.addLayer(mk);
+			bounds.push([m.lat, m.lng]);
+		});
+		leafletMap.addLayer(clusterGroup);
+		if (bounds.length === 1) { leafletMap.setView(bounds[0], 14); }
+		else if (bounds.length > 1) { leafletMap.fitBounds(bounds, { padding: [30, 30] }); }
+	}
+
+	function initMap() {
+		if (leafletMap || !mapEl || typeof L === 'undefined') { return; }
+		leafletMap = L.map(mapEl, { scrollWheelZoom: true }).setView([-34.6, -58.4], 11);
+		// La rueda hace zoom sólo tras hacer click en el mapa (no secuestra el scroll de la página).
+		leafletMap.scrollWheelZoom.disable();
+		L.tileLayer(tileUrl, { attribution: tileAttr, maxZoom: 19 }).addTo(leafletMap);
+		var ph = mapEl.querySelector('.adinco-map-loading');
+		if (ph && ph.parentNode) { ph.parentNode.removeChild(ph); }
+		// Aviso de zoom
+		var hint = document.createElement('div');
+		hint.className = 'adinco-map-hint';
+		hint.textContent = 'Hacé click en el mapa para zoom con la rueda';
+		leafletMap.getContainer().appendChild(hint);
+		mapEl.addEventListener('click', function () {
+			leafletMap.scrollWheelZoom.enable();
+			hint.style.display = 'none';
+		});
+		mapEl.addEventListener('mouseleave', function () {
+			leafletMap.scrollWheelZoom.disable();
+		});
+		renderMarkers(latestMarkers);
+		setTimeout(function () { leafletMap.invalidateSize(); }, 120);
+	}
+
+	function showView(view) {
+		if (!catalogContainer) { return; }
+		var isMap = (view === 'map');
+		catalogContainer.setAttribute('data-view', view);
+		if (resultsEl) { resultsEl.hidden = isMap; }
+		if (mapWrap) { mapWrap.hidden = !isMap; }
+		document.body.classList.toggle('adinco-vista-mapa', isMap);
+		try { window.localStorage.setItem('adinco-vista', view); } catch (e) {}
+		Array.prototype.forEach.call(document.querySelectorAll('.adinco-view-btn'), function (b) {
+			var on = b.getAttribute('data-view') === view;
+			b.classList.toggle('is-active', on);
+			b.setAttribute('aria-pressed', on ? 'true' : 'false');
+		});
+		if (isMap) {
+			initMap();
+			if (leafletMap) {
+				setTimeout(function () { leafletMap.invalidateSize(); renderMarkers(latestMarkers); }, 80);
+			}
+		}
+	}
+
+	Array.prototype.forEach.call(document.querySelectorAll('.adinco-view-btn'), function (btn) {
+		btn.addEventListener('click', function () { showView(btn.getAttribute('data-view')); });
+	});
+
+	// Restaurar la vista (lista/mapa) entre recargas.
+	var savedView = 'list';
+	try { savedView = window.localStorage.getItem('adinco-vista') || 'list'; } catch (e) {}
+	if (savedView === 'map' && mapEl && catalogContainer) {
+		showView('map');
 	}
 
 	// Al volver atrás/adelante, recargamos para reflejar la URL.
