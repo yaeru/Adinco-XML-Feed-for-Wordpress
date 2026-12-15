@@ -74,6 +74,8 @@ class Adinco_Block {
             return '<p>No hay propiedades disponibles en este momento.</p>';
         }
         $ad = new Adinco_Filtros($properties);
+        $adinco_show_submit = true;
+        $adinco_form_action = home_url('/propiedades/');
         ob_start();
         include ADINCO_PATH . 'includes/template-parts/adinco-filters-form.php';
         return ob_get_clean();

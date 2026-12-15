@@ -48,15 +48,10 @@ add_action( 'init', function() {
 });
 
 add_action('wp_enqueue_scripts', function() {
-    // 1. Cargar primero el archivo de variables y raíz
-    $root_path = ADINCO_PATH . 'assets/css/adinco-root.css';
-    $root_version = file_exists($root_path) ? filemtime($root_path) : ADINCO_VERSION;
-    wp_enqueue_style('adinco-root', ADINCO_URL . 'assets/css/adinco-root.css', array(), $root_version);
-
-    // 2. Cargar estilos principales dependiendo de 'adinco-root'
+    // Estilos principales
     $css_path = ADINCO_PATH . 'assets/css/adinco-styles.css';
     $css_version = file_exists($css_path) ? filemtime($css_path) : ADINCO_VERSION;
-    wp_enqueue_style('adinco-styles', ADINCO_URL . 'assets/css/adinco-styles.css', array('adinco-root'), $css_version);
+    wp_enqueue_style('adinco-styles', ADINCO_URL . 'assets/css/adinco-styles.css', array(), $css_version);
 
     // Versionado dinámico para el script del catálogo
     $js_catalog_path = ADINCO_PATH . 'assets/js/adinco-catalog.js';

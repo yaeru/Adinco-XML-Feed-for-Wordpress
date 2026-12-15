@@ -76,15 +76,16 @@ $property = Adinco_Cache::get_property_by_id($prop_id);
 								<?php echo esc_html(number_format((float)$property['price']['value'], 0, ',', '.')); ?>
 							</div>
 
-							<h1><?php echo esc_html($property['title']); ?></h1>
+							<!-- <h1><?php echo esc_html($property['title']); ?></h1> -->
+							<h1><?php echo esc_html($property['address'] . ', ' . $property['neighborhood'] . ', ' .$property['city']); ?></h1>
 						</header>
 
 						<!-- 3. MAPA CON LEAFLET + OPENSTREETMAP (GRATIS Y LIVIANO) -->
 						<?php if (!empty($property['latitude']) && !empty($property['longitude'])): ?>
 						<section class="adinco-single-map-container adinco-single-section">
-							<h3 class="adinco-single-map-title">
+							<!-- <h3 class="adinco-single-map-title">
 								📍 <?php echo esc_html($property['address'] . ', ' . $property['neighborhood'] . ', ' .$property['city']); ?>
-							</h3>
+							</h3> -->
 							<div id="adinco-map" class="adinco-map-canvas"></div>
 						</section>
 

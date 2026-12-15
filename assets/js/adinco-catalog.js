@@ -97,6 +97,32 @@
 		summarize(d);
 	});
 
+	// ---------- Precio: switch de moneda del rango (radios) <-> moneda general ----------
+	var pricePanel = form.querySelector('.adinco-price-panel');
+	var switchRadios = pricePanel ? Array.prototype.slice.call(pricePanel.querySelectorAll('input[name="adinco_moneda_rango"]')) : [];
+	var generalMoneda = form.querySelectorAll('input[name="adinco_moneda"]');
+
+	function syncSwitch() {
+		var g = form.querySelector('input[name="adinco_moneda"]:checked');
+		var val = g ? g.value : '';
+		if (val !== 'ARS' && val !== 'USD') { val = 'ARS'; }
+		switchRadios.forEach(function (r) { r.checked = (r.value === val); });
+	}
+
+	switchRadios.forEach(function (r) {
+		r.addEventListener('click', function () {
+			Array.prototype.forEach.call(generalMoneda, function (g) { g.checked = (g.value === r.value); });
+			updateBadge();
+			if (resultsEl) { fetchResults(1); }
+		});
+	});
+
+	Array.prototype.forEach.call(generalMoneda, function (g) {
+		g.addEventListener('change', syncSwitch);
+	});
+
+	syncSwitch();
+
 	document.addEventListener('click', function (e) {
 		if (!form.contains(e.target)) {
 			closeAll(null);
@@ -150,9 +176,15 @@
 
 	function updateBadge() {
 		var b = form.querySelector('.adinco-filters-badge');
-		if (!b) { return; }
 		var n = countActive();
-		if (n > 0) { b.textContent = n; b.hidden = false; } else { b.hidden = true; }
+		if (b) {
+			if (n > 0) { b.textContent = n; b.hidden = false; } else { b.hidden = true; }
+		}
+		// Mostrar/ocultar Limpiar según haya filtros activos.
+		Array.prototype.forEach.call(form.querySelectorAll('.adinco-btn-reset'), function (btn) {
+			btn.hidden = (n === 0);
+		});
+		form.classList.toggle('has-active-filters', n > 0);
 	}
 
 	// ---------- URLs amigables ----------
@@ -170,7 +202,7 @@
 		var els = form.querySelectorAll('input, select');
 		for (var i = 0; i < els.length; i++) {
 			var el = els[i];
-			if (!el.name || el.disabled) { continue; }
+			if (!el.name || el.disabled || el.name === 'adinco_moneda_rango') { continue; }
 			if (el.type === 'checkbox' || el.type === 'radio') {
 				if (el.checked && el.value !== '') { out.push([el.name, el.value]); }
 			} else if (el.tagName === 'SELECT') {
@@ -300,6 +332,30 @@
 		if (el.tagName === 'SELECT' || el.type === 'radio' || el.type === 'checkbox') {
 			fetchResults(1);
 		}
+	});
+
+	// ---------- Limpiar: resetea los filtros y vuelve a buscar sin recargar ----------
+	function resetFilters() {
+		var fields = form.querySelectorAll('input, select');
+		for (var i = 0; i < fields.length; i++) {
+			var el = fields[i];
+			if (el.type === 'checkbox' || el.type === 'radio') {
+				el.checked = (el.value === '');
+			} else if (el.tagName === 'SELECT') {
+				el.selectedIndex = 0;
+			} else {
+				el.value = '';
+			}
+		}
+		drops.forEach(function (d) { summarize(d); });
+		closeAll(null);
+		syncSwitch();
+		updateBadge();
+		if (resultsEl) { fetchResults(1); }
+		else { window.location.href = buildFriendlyUrl([], 1); }
+	}
+	Array.prototype.forEach.call(form.querySelectorAll('.adinco-btn-reset'), function (b) {
+		b.addEventListener('click', function (e) { e.preventDefault(); resetFilters(); });
 	});
 
 	updateBadge();

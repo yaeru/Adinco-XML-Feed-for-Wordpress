@@ -39,7 +39,7 @@ class Adinco_Filtros {
     public $tipos_disponibles = array();
     public $operaciones_disponibles = array();
     public $monedas_options = array();
-    public $moneda_labels = array('ARS' => 'Pesos', 'USD' => 'USD');
+    public $moneda_labels = array('ARS' => 'Pesos', 'USD' => 'Dólares');
     public $ambientes_opciones = array();
     public $banos_opciones = array();
     public $condiciones_opciones = array();

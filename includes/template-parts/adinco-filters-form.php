@@ -19,6 +19,7 @@ if (empty($ad) || !($ad instanceof Adinco_Filtros)) {
 }
 
 $adinco_form_action = isset($adinco_form_action) ? $adinco_form_action : home_url('/propiedades/');
+$adinco_show_submit = isset($adinco_show_submit) ? (bool) $adinco_show_submit : false;
 
 $a = $ad; // alias corto
 ?>
@@ -68,7 +69,7 @@ $a = $ad; // alias corto
                    value="<?php echo esc_attr($a->filtro_busqueda); ?>">
         </div>
 
-        <!-- 4. Acciones móviles: Filtros (abre off-canvas) + Buscar (aplica) -->
+        <!-- 4. Acciones móviles: Filtros (abre off-canvas) + Limpiar (si hay filtros) -->
         <div class="adinco-filters-top-actions">
             <button type="button" class="adinco-filters-toggle adinco-btn adinco-btn-m" aria-expanded="false" aria-controls="adinco-filters-fields">
                 <span class="adinco-filters-toggle-label">Filtros</span>
@@ -76,9 +77,14 @@ $a = $ad; // alias corto
                     <span class="adinco-filters-badge"><?php echo esc_html($a->filtros_activos); ?></span>
                 <?php endif; ?>
             </button>
-            <button type="submit" class="adinco-btn-filter adinco-btn adinco-btn-m">
-                Buscar
+            <button type="button" class="adinco-btn-reset adinco-btn adinco-btn-outline adinco-btn-m"<?php echo $a->has_filters ? '' : ' hidden'; ?>>
+                Limpiar
             </button>
+            <?php if ($adinco_show_submit): ?>
+                <button type="submit" class="adinco-btn-filter adinco-btn adinco-btn-m">
+                    Buscar
+                </button>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -97,21 +103,43 @@ $a = $ad; // alias corto
                 <span class="adinco-drop-chev" aria-hidden="true"></span>
             </button>
             <div class="adinco-drop-panel adinco-price-panel" hidden>
-                <div class="adinco-price-currency">
-                    <?php foreach ($a->monedas_options as $cod => $true): ?>
-                        <label>
-                            <input type="radio" name="adinco_moneda" value="<?php echo esc_attr($cod); ?>" <?php checked($a->filtro_moneda, $cod); ?>>
-                            <?php echo esc_html(isset($a->moneda_labels[$cod]) ? $a->moneda_labels[$cod] : $cod); ?>
-                        </label>
-                    <?php endforeach; ?>
-                    <label>
-                        <input type="radio" name="adinco_moneda" value="" <?php checked($a->filtro_moneda, ''); ?>>
-                        Ambas
-                    </label>
+
+                <!-- Precio (rango desde/hasta) + moneda del rango -->
+                <div class="adinco-more-field">
+                    <label>Precio</label>
+                    <div class="adinco-price-range">
+                        <input type="number" name="adinco_desde" min="0" step="any" placeholder="Desde" value="<?php echo esc_attr($a->raw_desde); ?>">
+                        <input type="number" name="adinco_hasta" min="0" step="any" placeholder="Hasta" value="<?php echo esc_attr($a->raw_hasta); ?>">
+                    </div>
+                    <?php $switch_cur = in_array($a->filtro_moneda, array('ARS', 'USD'), true) ? $a->filtro_moneda : 'ARS'; ?>
+                    <div class="adinco-price-switch">
+                        <span class="adinco-more-label">Moneda del rango</span>
+                        <div class="adinco-radio-row">
+                            <?php foreach ($a->monedas_options as $cod => $true): ?>
+                                <label>
+                                    <input type="radio" class="adinco-currency-switch" name="adinco_moneda_rango" value="<?php echo esc_attr($cod); ?>" data-currency="<?php echo esc_attr($cod); ?>" <?php checked($switch_cur, $cod); ?>>
+                                    <?php echo esc_html(isset($a->moneda_labels[$cod]) ? $a->moneda_labels[$cod] : $cod); ?>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
                 </div>
-                <div class="adinco-price-range">
-                    <input type="number" name="adinco_desde" min="0" step="any" placeholder="Desde" value="<?php echo esc_attr($a->raw_desde); ?>">
-                    <input type="number" name="adinco_hasta" min="0" step="any" placeholder="Hasta" value="<?php echo esc_attr($a->raw_hasta); ?>">
+
+                <!-- Moneda (3 opciones) -->
+                <div class="adinco-more-field">
+                    <span class="adinco-more-label">Moneda</span>
+                    <div class="adinco-radio-row">
+                        <label>
+                            <input type="radio" name="adinco_moneda" value="" <?php checked($a->filtro_moneda, ''); ?>>
+                            Ambas
+                        </label>
+                        <?php foreach ($a->monedas_options as $cod => $true): ?>
+                            <label>
+                                <input type="radio" name="adinco_moneda" value="<?php echo esc_attr($cod); ?>" <?php checked($a->filtro_moneda, $cod); ?>>
+                                <?php echo esc_html(isset($a->moneda_labels[$cod]) ? $a->moneda_labels[$cod] : $cod); ?>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             </div>
         </div>
@@ -185,10 +213,14 @@ $a = $ad; // alias corto
         </div>
 
         <div class="adinco-filter-submit">
-            <button type="submit" class="adinco-btn-filter adinco-btn adinco-btn-sm">Buscar</button>
-            <?php if ($a->has_filters): ?>
-                <a href="<?php echo esc_url($adinco_form_action); ?>" class="adinco-btn-reset adinco-btn adinco-btn-outline adinco-btn-sm">Limpiar</a>
+            <?php if ($adinco_show_submit): ?>
+                <button type="submit" class="adinco-btn-filter adinco-btn adinco-btn-sm">
+                    Buscar
+                </button>
             <?php endif; ?>
+            <button type="button" class="adinco-btn-reset adinco-btn adinco-btn-outline adinco-btn-sm"<?php echo $a->has_filters ? '' : ' hidden'; ?>>
+                Limpiar
+            </button>
         </div>
     </div>
 </form>

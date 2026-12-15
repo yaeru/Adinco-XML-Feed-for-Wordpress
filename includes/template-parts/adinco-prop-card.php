@@ -33,7 +33,10 @@ $wa_phone = isset($seller['phone']) ? preg_replace('/[^0-9]/', '', $seller['phon
 			<?php echo esc_html($prop['price']['currency']); ?> <?php echo esc_html(number_format((float) $prop['price']['value'], 0, ',', '.')); ?>
 		</p>
 		<h4 class="adinco-card-title">
-			<a href="<?php echo esc_url($link); ?>"><?php echo esc_html($prop['title']); ?></a>
+			<a href="<?php echo esc_url($link); ?>">
+				<?php //echo esc_html($prop['title']); ?>
+				<?php echo esc_html($prop['address']); ?>
+			</a>
 		</h4>
 		<p class="adinco-card-location adinco-text-muted">
 			<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><title>location</title><path fill="currentColor" d="M12 11.5A2.5 2.5 0 0 1 9.5 9A2.5 2.5 0 0 1 12 6.5A2.5 2.5 0 0 1 14.5 9a2.5 2.5 0 0 1-2.5 2.5M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7"/></svg>
