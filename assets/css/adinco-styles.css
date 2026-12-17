@@ -322,7 +322,7 @@
    	gap: var(--adinco-gap);
    	flex-wrap: wrap;
    	align-items: flex-end;
-   	background: var(--adinco-surface-alt);
+   	background: var(--adinco-primary-background);
    	padding: var(--adinco-gap-l);
    	border-radius: var(--adinco-radius);
    	border: 1px solid var(--adinco-border);
